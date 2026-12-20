@@ -96,19 +96,19 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(0xd8e8f2, 0.0012);
 
-// Warm golden-blue Assam Sky Dome Shader
+// Warm golden-blue Assam Sky Dome Shader (matching crisp Feb 2024 Street View photos)
 const skyMat = new THREE.ShaderMaterial({
   side: THREE.BackSide,
   depthWrite: false,
   uniforms: {
-    topColor: { value: new THREE.Color(0x1f6fb2) },
-    midColor: { value: new THREE.Color(0x88c0e4) },
-    horizonColor: { value: new THREE.Color(0xf6dfb8) }
+    topColor: { value: new THREE.Color(0x3a82c4) },
+    midColor: { value: new THREE.Color(0x9bc8ea) },
+    horizonColor: { value: new THREE.Color(0xefe6d5) }
   },
   vertexShader: `varying vec3 vWorld; void main(){ vec4 wp = modelMatrix * vec4(position,1.0); vWorld = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
   fragmentShader: `uniform vec3 topColor, midColor, horizonColor; varying vec3 vWorld;
     void main(){ float h = normalize(vWorld).y;
-      vec3 col = h < 0.18 ? mix(horizonColor, midColor, smoothstep(0.0, 0.18, h)) : mix(midColor, topColor, smoothstep(0.18, 0.72, h));
+      vec3 col = h < 0.16 ? mix(horizonColor, midColor, smoothstep(0.0, 0.16, h)) : mix(midColor, topColor, smoothstep(0.16, 0.68, h));
       gl_FragColor = vec4(col, 1.0); }`
 });
 const skyDome = new THREE.Mesh(new THREE.SphereGeometry(2200, 32, 16), skyMat);
@@ -149,43 +149,42 @@ function makeOrganicGroundTex() {
   return t;
 }
 
-// Grainy PBR Asphalt Texture with crisp edge & centerline markings
-function makeAsphaltTex(hasLines = true) {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#2d3138'; ctx.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 3200; i++) {
-    const v = 32 + Math.floor(Math.random() * 28);
-    ctx.fillStyle = `rgb(${v},${v+2},${v+5})`;
-    ctx.fillRect(Math.random()*256, Math.random()*256, 2, 2);
-  }
-  if (hasLines) {
-    ctx.fillStyle = '#f1f5f9';
-    ctx.fillRect(10, 0, 6, 256); ctx.fillRect(240, 0, 6, 256);
-    ctx.fillStyle = '#facc15';
-    ctx.fillRect(124, 18, 8, 88); ctx.fillRect(124, 150, 8, 88);
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
-}
+// Real-photo road textures: tan-grey interlocking brick pavers (SH 43) & dusty grey asphalt (Badati Ghat Rd)
+const texLoader = new THREE.TextureLoader();
+const sh43Tex = texLoader.load('./textures/brick_paver_sh43.png');
+sh43Tex.wrapS = sh43Tex.wrapT = THREE.RepeatWrapping;
+sh43Tex.colorSpace = THREE.SRGBColorSpace;
+sh43Tex.anisotropy = 4;
+const badatiTex = texLoader.load('./textures/dusty_asphalt_badati.png');
+badatiTex.wrapS = badatiTex.wrapT = THREE.RepeatWrapping;
+badatiTex.colorSpace = THREE.SRGBColorSpace;
+badatiTex.anisotropy = 4;
 
-// Textured Assam building facade with subtle windows & weathering
-function makeFacadeTex(baseHex) {
+// Textured Assam shopfront facade matching real Bihpuria town colors (rolling shutters + barred windows)
+function makeFacadeTex(baseHex, trimHex) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 256;
   const ctx = c.getContext('2d');
   ctx.fillStyle = baseHex; ctx.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 900; i++) {
+  // Subtle weathering
+  for (let i = 0; i < 650; i++) {
     ctx.fillStyle = `rgba(0,0,0,${Math.random()*0.05})`;
-    ctx.fillRect(Math.random()*256, Math.random()*256, 6, 6);
+    ctx.fillRect(Math.random()*256, Math.random()*256, 5, 5);
   }
-  for (let y = 26; y < 220; y += 64) {
-    for (let x = 22; x < 230; x += 56) {
-      ctx.fillStyle = '#1e293b'; ctx.fillRect(x, y, 32, 36);
-      ctx.fillStyle = '#38bdf8'; ctx.fillRect(x+3, y+3, 26, 12);
-      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.strokeRect(x, y, 32, 36);
-    }
+  // Slab band & trim
+  ctx.fillStyle = trimHex; ctx.fillRect(0, 122, 256, 12);
+  ctx.fillStyle = trimHex; ctx.fillRect(0, 0, 256, 10);
+  // Upper floor barred windows
+  for (let x = 22; x < 230; x += 68) {
+    ctx.fillStyle = '#273142'; ctx.fillRect(x, 38, 42, 46);
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2; ctx.strokeRect(x, 38, 42, 46);
+    ctx.beginPath(); ctx.moveTo(x+21, 38); ctx.lineTo(x+21, 84); ctx.stroke();
+  }
+  // Ground floor corrugated rolling shutters (rusted brown / green / grey)
+  const shCols = ['#6d4434', '#1f6a4f', '#5a4d46'];
+  for (let i = 0, x = 14; x < 230; x += 78, i++) {
+    ctx.fillStyle = shCols[i % shCols.length]; ctx.fillRect(x, 148, 62, 108);
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    for (let sy = 152; sy < 252; sy += 8) ctx.fillRect(x, sy, 62, 2);
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   return t;
@@ -201,10 +200,10 @@ scene.add(ground);
 
 const mapData = await (await fetch('./bihpuria_map_data.json')).json();
 
-// Build ALL 150 real OSM roads & 143 by-lanes with textured asphalt & concrete curbs
-const aspPrimary = makeAsphaltTex(true);
-const aspRes = makeAsphaltTex(false);
-const curbMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85 });
+// Build ALL 150 real OSM roads & 143 by-lanes with photo-matched brick pavers (SH 43) & dusty asphalt (Badati)
+const aspPrimary = sh43Tex;
+const aspRes = badatiTex;
+const curbMat = new THREE.MeshStandardMaterial({ color: 0xb9aa96, roughness: 0.90 });
 const poleMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.65, metalness: 0.4 });
 const lampGlow = new THREE.MeshBasicMaterial({ color: 0xfef08a });
 
@@ -219,12 +218,12 @@ for (const r of mapData.roads) {
     const dx = p2[0] - p1[0], dz = p2[1] - p1[1];
     const len = Math.hypot(dx, dz);
     if (len < 0.8) continue;
-    const tClone = (isMain || isTert ? aspPrimary : aspRes).clone();
+    const tClone = (isMain ? aspPrimary : aspRes).clone();
     tClone.needsUpdate = true;
-    tClone.repeat.set(1, Math.max(1, len / 12));
+    tClone.repeat.set(Math.max(1, r.w / 6), Math.max(1, len / 8));
     const mesh = new THREE.Mesh(
       new THREE.PlaneGeometry(r.w, len + 0.8),
-      new THREE.MeshStandardMaterial({ map: tClone, roughness: 0.78 })
+      new THREE.MeshStandardMaterial({ map: tClone, roughness: 0.88 })
     );
     mesh.rotation.x = -Math.PI / 2;
     mesh.rotation.z = -Math.atan2(dx, dz);
@@ -255,9 +254,16 @@ for (const r of mapData.roads) {
   if ((isMain || isTert) && r.pts.length >= 3) trafficPaths.push(r.pts);
 }
 
-// Build ALL 298 real OSM building footprints with textured facades & tin roofs
-const facMats = ['#e8e0cf', '#d5e6dc', '#ecd4d0', '#dde6ef', '#f2e4c2'].map(c => new THREE.MeshStandardMaterial({ map: makeFacadeTex(c), roughness: 0.82 }));
-const roofMat = new THREE.MeshStandardMaterial({ color: 0x8a2c22, roughness: 0.55, metalness: 0.25 });
+// Build ALL 298 real OSM building footprints with real-photo Bihpuria shopfront colors & tin roofs
+const facMats = [
+  ['#c6d4df', '#e5e7eb'], // pale blue RCC
+  ['#dfd0d2', '#d48296'], // pink-trimmed RCC
+  ['#ede09a', '#b85a3a'], // bright yellow
+  ['#b8d4c0', '#d8a2b2'], // mint green
+  ['#a8a49e', '#88847e'], // raw concrete
+  ['#e8dfd0', '#c7b8a3'], // cream plaster
+].map(([b, tr]) => new THREE.MeshStandardMaterial({ map: makeFacadeTex(b, tr), roughness: 0.84 }));
+const roofMat = new THREE.MeshStandardMaterial({ color: 0x6c483c, roughness: 0.60, metalness: 0.25 });
 for (let i = 0; i < mapData.buildings.length; i++) {
   const b = mapData.buildings[i];
   if (mapData.landmarks.some(lm => Math.hypot(lm.x - b.x, lm.z - b.z) < 22)) continue;
@@ -301,11 +307,11 @@ loader.load('./models/assam_tree.glb', gltf => {
   }
 });
 
-// Player Car (real Blender sculpted clearcoat sports car!)
+// Spawn at Clock Tower Chowk on SH 43 looking right at Clock Tower & PNB Building!
 const carGroup = new THREE.Group();
-const k10Start = mapData.landmarks.find(l => l.id === 'k10_classes') || { x: 0, z: 0 };
-carGroup.position.set(k10Start.x - 16, 0.08, k10Start.z + 18);
-let carYaw = 0, carSpeed = 0, steerVis = 0;
+const startLm = mapData.landmarks.find(l => l.id === 'clock_tower') || { x: 0, z: 0 };
+carGroup.position.set(startLm.x - 4, 0.08, startLm.z + 24);
+let carYaw = -0.18, carSpeed = 0, steerVis = 0;
 scene.add(carGroup);
 loader.load('./models/player_car.glb', gltf => {
   const m = gltf.scene;
@@ -326,13 +332,27 @@ loader.load('./models/erickshaw.glb', gltf => {
   }
 });
 
-// Quick Teleport Bar
+// Quick Teleport Bar (snaps car & camera cleanly facing the landmark's front facade!)
 const tpBar = document.getElementById('tpBar');
 for (const lm of mapData.landmarks) {
   const b = document.createElement('button');
   b.className = 'tpBtn';
   b.textContent = lm.label.replace(' Bihpuria', '');
-  b.onclick = () => { carGroup.position.set(lm.x - 15, 0.08, lm.z + 16); carSpeed = 0; carYaw = 0; };
+  b.onclick = () => {
+    const fy = (lm.rot || 0) + Math.PI;
+    // Front face of Blender building (-Y) exports to +Z in glTF, rotated by fy
+    const nx = Math.sin(fy), nz = Math.cos(fy);
+    const dist = lm.id === 'clock_tower' ? 22 : 24;
+    carGroup.position.set(lm.x + nx * dist, 0.08, lm.z + nz * dist);
+    carYaw = fy;
+    carSpeed = 0;
+    camera.position.set(
+      carGroup.position.x + Math.sin(carYaw) * 8.6,
+      carGroup.position.y + 4.0,
+      carGroup.position.z + Math.cos(carYaw) * 8.6
+    );
+    camera.lookAt(lm.x, 3.2, lm.z);
+  };
   tpBar.appendChild(b);
 }
 
@@ -340,7 +360,7 @@ for (const lm of mapData.landmarks) {
 const keys = {};
 window.addEventListener('keydown', e => {
   keys[e.code] = true;
-  if (e.code === 'KeyR') { carGroup.position.set(k10Start.x - 16, 0.08, k10Start.z + 18); carSpeed = 0; carYaw = 0; }
+  if (e.code === 'KeyR') { carGroup.position.set(startLm.x - 4, 0.08, startLm.z + 24); carSpeed = 0; carYaw = -0.18; }
 });
 window.addEventListener('keyup', e => keys[e.code] = false);
 const touch = { l: false, r: false, f: false, b: false };
