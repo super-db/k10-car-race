@@ -111,9 +111,10 @@ const skyMat = new THREE.ShaderMaterial({
       vec3 col = h < 0.18 ? mix(horizonColor, midColor, smoothstep(0.0, 0.18, h)) : mix(midColor, topColor, smoothstep(0.18, 0.72, h));
       gl_FragColor = vec4(col, 1.0); }`
 });
-scene.add(new THREE.Mesh(new THREE.SphereGeometry(2800, 32, 16), skyMat));
+const skyDome = new THREE.Mesh(new THREE.SphereGeometry(2200, 32, 16), skyMat);
+scene.add(skyDome);
 
-const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.4, 3200);
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.4, 5200);
 window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -236,8 +237,8 @@ for (const r of mapData.roads) {
     if ((isMain || isTert) && len > 18) {
       const ang = Math.atan2(dx, dz);
       const px = Math.cos(ang), pz = -Math.sin(ang);
-      const lx = (p1[0]+p2[0])/2 + px * (r.w * 0.5 + 0.8);
-      const lz = (p1[1]+p2[1])/2 + pz * (r.w * 0.5 + 0.8);
+      const lx = (p1[0]+p2[0])/2 + px * (r.w * 0.5 + 1.35);
+      const lz = (p1[1]+p2[1])/2 + pz * (r.w * 0.5 + 1.35);
       if (i % 3 === 0) {
         const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 6.2, 6), poleMat);
         pole.position.set(lx, 3.1, lz);
@@ -245,8 +246,8 @@ for (const r of mapData.roads) {
         bulb.position.set(lx, 6.2, lz);
         scene.add(pole, bulb);
       }
-      const shoulder = new THREE.Mesh(new THREE.BoxGeometry(r.w + 1.4, 0.05, len + 0.6), curbMat);
-      shoulder.position.set((p1[0]+p2[0])/2, yOff - 0.025, (p1[1]+p2[1])/2);
+      const shoulder = new THREE.Mesh(new THREE.BoxGeometry(r.w + 1.4, 0.04, len + 0.6), curbMat);
+      shoulder.position.set((p1[0]+p2[0])/2, yOff - 0.045, (p1[1]+p2[1])/2);
       shoulder.rotation.y = ang;
       scene.add(shoulder);
     }
@@ -275,7 +276,7 @@ for (const lm of mapData.landmarks) {
   loader.load(`./models/${lm.glb}`, gltf => {
     const m = gltf.scene;
     m.position.set(lm.x, 0, lm.z);
-    m.rotation.y = lm.rot || 0;
+    m.rotation.y = (lm.rot || 0) + Math.PI;
     m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     scene.add(m);
   });
@@ -308,6 +309,7 @@ let carYaw = 0, carSpeed = 0, steerVis = 0;
 scene.add(carGroup);
 loader.load('./models/player_car.glb', gltf => {
   const m = gltf.scene;
+  m.rotation.y = Math.PI;
   m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   carGroup.add(m);
 });
@@ -394,6 +396,7 @@ function animate() {
   carGroup.rotation.set(0, carYaw, steerVis);
   carGroup.position.x -= Math.sin(carYaw) * carSpeed;
   carGroup.position.z -= Math.cos(carYaw) * carSpeed;
+  skyDome.position.copy(carGroup.position);
 
   // Keep sun shadow frustum centered on player car
   sun.position.set(carGroup.position.x + 120, 180, carGroup.position.z + 90);
