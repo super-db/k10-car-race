@@ -448,6 +448,22 @@ function landing(lm) {
   return { x: hit.X, z: hit.Z, yaw: Math.atan2(-dx, -dz) };
 }
 
+// Solid obstacle colliders (AABB for every building & hero landmark + circle list for parked e-rickshaws)
+const boxColliders = [];
+const parkedErColliders = [];
+
+// Hero landmark solid bounding boxes
+const LM_HALF_EXTENTS = {
+  clock_tower: [2.2, 4.6], pnb_bank: [8.6, 5.2], k10_classes: [10.8, 5.4],
+  police_station: [8.6, 6.2], shiv_mandir: [7.6, 9.6], daily_bazar: [8.4, 5.2],
+  style_baazaar: [11.2, 5.4], medical: [7.4, 4.8], college: [12.4, 4.6], fire_station: [7.8, 5.4]
+};
+for (const lm of mapData.landmarks) {
+  const [hx, hz] = LM_HALF_EXTENTS[lm.id] || [7.0, 5.0];
+  const rot = Math.abs(Math.sin(lm.rot || 0)) > 0.7;
+  boxColliders.push({ cx: lm.x, cz: lm.z, hx: rot ? hz : hx, hz: rot ? hx : hz });
+}
+
 for (let i = 0; i < mapData.buildings.length; i++) {
   const b = mapData.buildings[i];
   if (mapData.landmarks.some(lm => Math.hypot(lm.x - b.x, lm.z - b.z) < 22)) continue;
@@ -455,6 +471,7 @@ for (let i = 0; i < mapData.buildings.length; i++) {
   const hit = nearestRoad(b.x, b.z, false);
   const rad = Math.hypot(b.w, b.d) * 0.5;
   if (hit && hit.dist < rad + hit.seg.halfW + 0.8) continue;
+  boxColliders.push({ cx: b.x, cz: b.z, hx: b.w * 0.5, hz: b.d * 0.5 });
   const wall = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), facMats[i % facMats.length]);
   wall.position.set(b.x, b.h / 2, b.z);
   wall.castShadow = true; wall.receiveShadow = true;
@@ -619,13 +636,15 @@ loader.load('./models/erickshaw.glb', gltf => {
     const path = trafficPaths[i % trafficPaths.length];
     const m = erBase.clone();
     scene.add(m);
-    aiVehicles.push({ mesh: m, path, seg: i % (path.length - 1), t: Math.random(), spd: 0.006 + Math.random() * 0.006 });
+    // Realistic e-rickshaw cruise speed: 18..30 km/h (5.0..8.33 m/s cap!)
+    aiVehicles.push({ mesh: m, path, seg: i % (path.length - 1), t: Math.random(), mps: 5.0 + Math.random() * 3.33 });
   }
-  // Parked iconic blue e-rickshaws near Clock Tower & Badati Rd
-  for (const [px, pz, py] of [[10, 12, -0.3], [-14, 18, 0.6], [-22, -4, 1.4]]) {
+  // Parked iconic blue e-rickshaws near Clock Tower & Badati Rd (solid obstacles!)
+  for (const [px, pz, py] of [[14, 14, -0.3], [-16, 18, 0.6], [-24, -4, 1.4]]) {
     const pk = erBase.clone();
-    pk.position.set(px, 0.08, pz); pk.rotation.y = py;
+    pk.position.set(px, 0.14, pz); pk.rotation.y = py;
     scene.add(pk);
+    parkedErColliders.push({ x: px, z: pz, r: 1.75 });
   }
 });
 
@@ -715,7 +734,9 @@ function drawMinimap() {
 // --- Strada-Style Bicycle/Drift Physics State ---
 let carYaw = startPose.yaw, fwdVel = 0, latVel = 0, steerAng = 0;
 let suspPitch = 0, suspRoll = 0, lastDt = performance.now();
-const gearSpeeds = [0, 26, 52, 82, 114, 155];
+const gearSpeeds = [0, 15, 29, 43, 57, 70];
+const MAX_CAR_MS = 70 / 3.6; // Strict 70 km/h town speed cap (19.44 m/s)
+const CAR_COL_R = 1.65;
 
 document.getElementById('loading').style.display = 'none';
 
@@ -730,13 +751,13 @@ function animate(now) {
   const rgt = (keys['KeyD'] || keys['ArrowRight'] || touch.r) ? 1 : 0;
   const hand = keys['Space'] ? 1 : 0;
 
-  // Longitudinal engine thrust, drag & braking (m/s)
-  const accel = thr ? 16.5 * Math.max(0.45, 1.0 - Math.abs(fwdVel) / 48) : 0;
-  const brakeF = brk ? (fwdVel > 1.0 ? -24.0 : -11.5) : 0;
-  const drag = -fwdVel * (0.42 + (hand ? 2.4 : 0));
+  // Longitudinal engine thrust, drag & braking (m/s) — capped at 70 km/h (19.44 m/s)!
+  const accel = thr ? 14.5 * Math.max(0.35, 1.0 - Math.abs(fwdVel) / (MAX_CAR_MS + 2.0)) : 0;
+  const brakeF = brk ? (fwdVel > 1.0 ? -22.0 : -10.0) : 0;
+  const drag = -fwdVel * (0.48 + (hand ? 2.4 : 0));
   fwdVel += (accel + brakeF + drag) * dt;
   if (!thr && !brk && Math.abs(fwdVel) < 0.18) fwdVel = 0;
-  fwdVel = Math.max(-13, Math.min(43, fwdVel));
+  fwdVel = Math.max(-9.0, Math.min(MAX_CAR_MS, fwdVel));
 
   // Steering + lateral slip / handbrake drift
   const targetSteer = (lft - rgt) * (hand ? 1.25 : 0.92);
@@ -754,6 +775,44 @@ function animate(now) {
   const rx = Math.cos(carYaw), rz = -Math.sin(carYaw);
   carGroup.position.x += (fx * fwdVel + rx * latVel) * dt;
   carGroup.position.z += (fz * fwdVel + rz * latVel) * dt;
+
+  // --- Solid Building & Landmark Collisions (no tire flattening!) ---
+  for (let i = 0; i < boxColliders.length; i++) {
+    const b = boxColliders[i];
+    const ex = b.hx + CAR_COL_R, ez = b.hz + CAR_COL_R;
+    const dx = carGroup.position.x - b.cx, dz = carGroup.position.z - b.cz;
+    if (Math.abs(dx) < ex && Math.abs(dz) < ez) {
+      const penX = ex - Math.abs(dx), penZ = ez - Math.abs(dz);
+      if (penX < penZ) {
+        carGroup.position.x += dx >= 0 ? penX : -penX;
+      } else {
+        carGroup.position.z += dz >= 0 ? penZ : -penZ;
+      }
+      fwdVel *= -0.18; latVel *= 0.2;
+    }
+  }
+
+  // --- Solid Parked & Moving E-Rickshaw Collisions (no pass-through, no tire flattening!) ---
+  for (const pk of parkedErColliders) {
+    const dx = carGroup.position.x - pk.x, dz = carGroup.position.z - pk.z;
+    const dist = Math.hypot(dx, dz), minD = CAR_COL_R + pk.r;
+    if (dist < minD && dist > 0.001) {
+      const push = minD - dist;
+      carGroup.position.x += (dx / dist) * push;
+      carGroup.position.z += (dz / dist) * push;
+      fwdVel *= -0.15; latVel *= 0.25;
+    }
+  }
+  for (const v of aiVehicles) {
+    const dx = carGroup.position.x - v.mesh.position.x, dz = carGroup.position.z - v.mesh.position.z;
+    const dist = Math.hypot(dx, dz), minD = CAR_COL_R + 1.75;
+    if (dist < minD && dist > 0.001) {
+      const push = minD - dist;
+      carGroup.position.x += (dx / dist) * push;
+      carGroup.position.z += (dz / dist) * push;
+      fwdVel *= -0.22; latVel *= 0.25;
+    }
+  }
 
   // Suspension pitch (squat/dive) & cornering roll
   const targetPitch = (thr ? -0.026 : 0) + (brk && fwdVel > 1 ? 0.042 : 0);
@@ -792,8 +851,8 @@ function animate(now) {
   // Gear, RPM & Web Audio engine tone
   let gear = 1;
   for (let g = 1; g <= 5; g++) if (kmh >= gearSpeeds[g-1]) gear = g;
-  const gMin = gearSpeeds[gear-1], gMax = gearSpeeds[gear] || 160;
-  const rpmPct = Math.min(1, Math.max(0.14, 0.18 + ((kmh - gMin) / Math.max(10, gMax - gMin)) * 0.80));
+  const gMin = gearSpeeds[gear-1], gMax = gearSpeeds[gear] || 70;
+  const rpmPct = Math.min(1, Math.max(0.14, 0.18 + ((kmh - gMin) / Math.max(8, gMax - gMin)) * 0.80));
   document.getElementById('spdNum').textContent = Math.round(kmh);
   document.getElementById('gearBox').textContent = fwdVel < -0.5 ? 'R' : `G${gear}`;
   document.getElementById('rpmBar').style.width = `${Math.round(rpmPct * 100)}%`;
@@ -802,13 +861,15 @@ function animate(now) {
     engineGain.gain.setTargetAtTime(audioOn ? (0.04 + rpmPct * 0.05) : 0, audioCtx.currentTime, 0.06);
   }
 
-  // Update AI E-Rickshaws
+  // Update AI E-Rickshaws at realistic meter/sec speed (STRICT MAX 30 km/h = 8.33 m/s!)
   for (const v of aiVehicles) {
-    v.t += v.spd;
-    if (v.t >= 1) { v.t = 0; v.seg = (v.seg + 1) % (v.path.length - 1); }
     const p1 = v.path[v.seg], p2 = v.path[v.seg + 1];
-    v.mesh.position.set(p1[0] + (p2[0]-p1[0])*v.t, 0.08, p1[1] + (p2[1]-p1[1])*v.t);
-    v.mesh.rotation.y = Math.atan2(p2[0]-p1[0], p2[1]-p1[1]);
+    const segLen = Math.max(0.5, Math.hypot(p2[0]-p1[0], p2[1]-p1[1]));
+    v.t += (v.mps * dt) / segLen;
+    if (v.t >= 1) { v.t = 0; v.seg = (v.seg + 1) % (v.path.length - 1); }
+    const a = v.path[v.seg], b = v.path[v.seg + 1];
+    v.mesh.position.set(a[0] + (b[0]-a[0])*v.t, 0.14, a[1] + (b[1]-a[1])*v.t);
+    v.mesh.rotation.y = Math.atan2(b[0]-a[0], b[1]-a[1]);
   }
 
   // Nearest landmark + live road surface badge
