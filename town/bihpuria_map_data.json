@@ -7,7 +7,7 @@
     {
       "name": "Narayanpur-Bihpuria-Laluk Road",
       "hw": "primary",
-      "w": 7,
+      "w": 7.0,
       "pts": [
         [
           -1467.6,
@@ -249,7 +249,12 @@
           836.2,
           -686.5
         ]
-      ]
+      ],
+      "id": "road_0_primary",
+      "surface": "brick_paver",
+      "lanes": 2,
+      "shoulder": 0.5,
+      "verified_width": false
     },
     {
       "name": "",
@@ -892,7 +897,12 @@
           -993.2,
           -5889.9
         ]
-      ]
+      ],
+      "id": "road_1_tertiary",
+      "surface": "dusty_asphalt",
+      "lanes": 1,
+      "shoulder": 0.4,
+      "verified_width": false
     },
     {
       "name": "",
@@ -1243,7 +1253,12 @@
           1887.5,
           3226.2
         ]
-      ]
+      ],
+      "id": "road_2_tertiary",
+      "surface": "dusty_asphalt",
+      "lanes": 1,
+      "shoulder": 0.4,
+      "verified_width": false
     },
     {
       "name": "",
@@ -1270,7 +1285,12 @@
           -551.1,
           -594.8
         ]
-      ]
+      ],
+      "id": "road_3_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -1381,7 +1401,12 @@
           -953.2,
           -741.5
         ]
-      ]
+      ],
+      "id": "road_4_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -1432,7 +1457,12 @@
           119.7,
           701.9
         ]
-      ]
+      ],
+      "id": "road_5_tertiary",
+      "surface": "dusty_asphalt",
+      "lanes": 1,
+      "shoulder": 0.4,
+      "verified_width": false
     },
     {
       "name": "",
@@ -1703,7 +1733,12 @@
           -2485.9,
           -1708.1
         ]
-      ]
+      ],
+      "id": "road_6_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -2050,7 +2085,12 @@
           -1163.5,
           -783.4
         ]
-      ]
+      ],
+      "id": "road_7_tertiary",
+      "surface": "dusty_asphalt",
+      "lanes": 1,
+      "shoulder": 0.4,
+      "verified_width": false
     },
     {
       "name": "",
@@ -2109,7 +2149,12 @@
           -2427.1,
           -701.1
         ]
-      ]
+      ],
+      "id": "road_8_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -2160,7 +2205,12 @@
           -2814.7,
           -315
         ]
-      ]
+      ],
+      "id": "road_9_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -2195,7 +2245,12 @@
           -2750.8,
           -446.2
         ]
-      ]
+      ],
+      "id": "road_10_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -2218,7 +2273,12 @@
           -2847.5,
           -136.1
         ]
-      ]
+      ],
+      "id": "road_11_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -2289,7 +2349,12 @@
           -1650.4,
           -1331.1
         ]
-      ]
+      ],
+      "id": "road_12_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -2304,7 +2369,12 @@
           -1938.7,
           -1181.8
         ]
-      ]
+      ],
+      "id": "road_13_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -2343,7 +2413,12 @@
           -1949.5,
           -771.8
         ]
-      ]
+      ],
+      "id": "road_14_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -2370,7 +2445,12 @@
           -1508.2,
           -766.7
         ]
-      ]
+      ],
+      "id": "road_15_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -2389,7 +2469,12 @@
           -1901.8,
           -443.2
         ]
-      ]
+      ],
+      "id": "road_16_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -2428,7 +2513,12 @@
           -1971.2,
           -354.3
         ]
-      ]
+      ],
+      "id": "road_17_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -2463,7 +2553,12 @@
           -1917.9,
           -379.3
         ]
-      ]
+      ],
+      "id": "road_18_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -2494,7 +2589,12 @@
           -1969.7,
           -296.6
         ]
-      ]
+      ],
+      "id": "road_19_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -2517,7 +2617,12 @@
           -1957.4,
           -192.4
         ]
-      ]
+      ],
+      "id": "road_20_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -2548,7 +2653,12 @@
           -1598.4,
           -219.9
         ]
-      ]
+      ],
+      "id": "road_21_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -2563,7 +2673,12 @@
           -1654.5,
           548.5
         ]
-      ]
+      ],
+      "id": "road_22_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -2710,7 +2825,12 @@
           -180.3,
           -853.2
         ]
-      ]
+      ],
+      "id": "road_23_tertiary",
+      "surface": "dusty_asphalt",
+      "lanes": 1,
+      "shoulder": 0.4,
+      "verified_width": false
     },
     {
       "name": "",
@@ -2725,7 +2845,12 @@
           -1148.9,
           -779.8
         ]
-      ]
+      ],
+      "id": "road_24_tertiary",
+      "surface": "dusty_asphalt",
+      "lanes": 1,
+      "shoulder": 0.4,
+      "verified_width": false
     },
     {
       "name": "",
@@ -2820,7 +2945,12 @@
           -582.4,
           -484.2
         ]
-      ]
+      ],
+      "id": "road_25_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -2911,7 +3041,12 @@
           -802.4,
           -503.3
         ]
-      ]
+      ],
+      "id": "road_26_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -3094,7 +3229,12 @@
           -681.5,
           1109.9
         ]
-      ]
+      ],
+      "id": "road_27_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -3141,7 +3281,12 @@
           -1036.3,
           435
         ]
-      ]
+      ],
+      "id": "road_28_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -3160,7 +3305,12 @@
           -840,
           565.9
         ]
-      ]
+      ],
+      "id": "road_29_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -3191,7 +3341,12 @@
           -623.8,
           328.2
         ]
-      ]
+      ],
+      "id": "road_30_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -3262,7 +3417,12 @@
           -424.1,
           345.1
         ]
-      ]
+      ],
+      "id": "road_31_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -3369,7 +3529,12 @@
           -282,
           337.1
         ]
-      ]
+      ],
+      "id": "road_32_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -3408,7 +3573,12 @@
           -312.8,
           403.2
         ]
-      ]
+      ],
+      "id": "road_33_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -3471,7 +3641,12 @@
           -493,
           354.1
         ]
-      ]
+      ],
+      "id": "road_34_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -3538,7 +3713,12 @@
           -243.5,
           3.9
         ]
-      ]
+      ],
+      "id": "road_35_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -3677,7 +3857,12 @@
           -359.2,
           -102.1
         ]
-      ]
+      ],
+      "id": "road_36_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -3840,7 +4025,12 @@
           -110.2,
           114
         ]
-      ]
+      ],
+      "id": "road_37_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -3875,7 +4065,12 @@
           -176.7,
           80.4
         ]
-      ]
+      ],
+      "id": "road_38_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -3910,7 +4105,12 @@
           -282,
           337.1
         ]
-      ]
+      ],
+      "id": "road_39_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -4001,7 +4201,12 @@
           -393.1,
           267.9
         ]
-      ]
+      ],
+      "id": "road_40_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -4020,7 +4225,12 @@
           -181.8,
           218.7
         ]
-      ]
+      ],
+      "id": "road_41_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -4043,7 +4253,12 @@
           -228.7,
           209.5
         ]
-      ]
+      ],
+      "id": "road_42_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -4098,7 +4313,12 @@
           0.6,
           148.8
         ]
-      ]
+      ],
+      "id": "road_43_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -4205,7 +4425,12 @@
           -501.3,
           81.1
         ]
-      ]
+      ],
+      "id": "road_44_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -4232,7 +4457,12 @@
           -592.6,
           91.2
         ]
-      ]
+      ],
+      "id": "road_45_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -4247,7 +4477,12 @@
           -489.5,
           -39.8
         ]
-      ]
+      ],
+      "id": "road_46_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -4282,7 +4517,12 @@
           -678.2,
           -32.6
         ]
-      ]
+      ],
+      "id": "road_47_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -4325,7 +4565,12 @@
           -739.5,
           36.1
         ]
-      ]
+      ],
+      "id": "road_48_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -4464,7 +4709,12 @@
           -559.3,
           -316
         ]
-      ]
+      ],
+      "id": "road_49_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -4507,7 +4757,12 @@
           -575.4,
           -107.2
         ]
-      ]
+      ],
+      "id": "road_50_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -4530,7 +4785,12 @@
           -767,
           -226
         ]
-      ]
+      ],
+      "id": "road_51_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -4573,7 +4833,12 @@
           -645.3,
           -339.1
         ]
-      ]
+      ],
+      "id": "road_52_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -4612,7 +4877,12 @@
           -599.8,
           -403.3
         ]
-      ]
+      ],
+      "id": "road_53_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -4639,7 +4909,12 @@
           -601,
           -408.4
         ]
-      ]
+      ],
+      "id": "road_54_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -4726,7 +5001,12 @@
           -917,
           -481
         ]
-      ]
+      ],
+      "id": "road_55_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -4741,7 +5021,12 @@
           -916.6,
           -398.3
         ]
-      ]
+      ],
+      "id": "road_56_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -4764,7 +5049,12 @@
           -939.3,
           -311.3
         ]
-      ]
+      ],
+      "id": "road_57_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -4779,7 +5069,12 @@
           -929.4,
           -191
         ]
-      ]
+      ],
+      "id": "road_58_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -4826,7 +5121,12 @@
           -284.9,
           -812.4
         ]
-      ]
+      ],
+      "id": "road_59_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -4881,7 +5181,12 @@
           -310.7,
           -560.1
         ]
-      ]
+      ],
+      "id": "road_60_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -4956,7 +5261,12 @@
           -8.2,
           -425.3
         ]
-      ]
+      ],
+      "id": "road_61_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -4971,7 +5281,12 @@
           -167,
           -424.6
         ]
-      ]
+      ],
+      "id": "road_62_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -5042,7 +5357,12 @@
           -6.3,
           -315.8
         ]
-      ]
+      ],
+      "id": "road_63_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -5077,7 +5397,12 @@
           -112.3,
           -305
         ]
-      ]
+      ],
+      "id": "road_64_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -5144,7 +5469,12 @@
           -183.1,
           -84
         ]
-      ]
+      ],
+      "id": "road_65_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -5179,7 +5509,12 @@
           -338.5,
           -187.4
         ]
-      ]
+      ],
+      "id": "road_66_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -5198,7 +5533,12 @@
           -478.9,
           -360.8
         ]
-      ]
+      ],
+      "id": "road_67_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -5217,7 +5557,12 @@
           -1.9,
           -1.2
         ]
-      ]
+      ],
+      "id": "road_68_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -5264,7 +5609,12 @@
           -519.2,
           -967.6
         ]
-      ]
+      ],
+      "id": "road_69_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -5339,7 +5689,12 @@
           -475.6,
           -771.2
         ]
-      ]
+      ],
+      "id": "road_70_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -5354,7 +5709,12 @@
           -436.1,
           -809.2
         ]
-      ]
+      ],
+      "id": "road_71_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -5373,7 +5733,12 @@
           -608,
           -767.4
         ]
-      ]
+      ],
+      "id": "road_72_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -5440,7 +5805,12 @@
           -646,
           -762.3
         ]
-      ]
+      ],
+      "id": "road_73_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -5475,7 +5845,12 @@
           -729.2,
           -749.5
         ]
-      ]
+      ],
+      "id": "road_74_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -5518,7 +5893,12 @@
           -122,
           -1265.2
         ]
-      ]
+      ],
+      "id": "road_75_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -5533,7 +5913,12 @@
           -97,
           -1436.7
         ]
-      ]
+      ],
+      "id": "road_76_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -5840,7 +6225,12 @@
           -125.3,
           -1573.8
         ]
-      ]
+      ],
+      "id": "road_77_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -6023,7 +6413,12 @@
           366.9,
           -1931.1
         ]
-      ]
+      ],
+      "id": "road_78_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -6162,7 +6557,12 @@
           793.4,
           -1155.1
         ]
-      ]
+      ],
+      "id": "road_79_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -6289,7 +6689,12 @@
           242.2,
           -625.2
         ]
-      ]
+      ],
+      "id": "road_80_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -6400,7 +6805,12 @@
           747.7,
           -1443.7
         ]
-      ]
+      ],
+      "id": "road_81_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -6447,7 +6857,12 @@
           429.7,
           -1258.7
         ]
-      ]
+      ],
+      "id": "road_82_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -6482,7 +6897,12 @@
           244.3,
           -748.9
         ]
-      ]
+      ],
+      "id": "road_83_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -6513,7 +6933,12 @@
           140.9,
           -699.6
         ]
-      ]
+      ],
+      "id": "road_84_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -6568,7 +6993,12 @@
           524.3,
           -885.7
         ]
-      ]
+      ],
+      "id": "road_85_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -6599,7 +7029,12 @@
           284.5,
           -937.1
         ]
-      ]
+      ],
+      "id": "road_86_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -6706,7 +7141,12 @@
           510.9,
           -1129.2
         ]
-      ]
+      ],
+      "id": "road_87_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -6777,7 +7217,12 @@
           573.3,
           -524.8
         ]
-      ]
+      ],
+      "id": "road_88_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -6804,7 +7249,12 @@
           489.3,
           -537.6
         ]
-      ]
+      ],
+      "id": "road_89_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -6831,7 +7281,12 @@
           212.3,
           -148.7
         ]
-      ]
+      ],
+      "id": "road_90_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -6850,7 +7305,12 @@
           150.7,
           -436.3
         ]
-      ]
+      ],
+      "id": "road_91_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -6881,7 +7341,12 @@
           429.1,
           -383.2
         ]
-      ]
+      ],
+      "id": "road_92_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -6904,7 +7369,12 @@
           279.6,
           -489.3
         ]
-      ]
+      ],
+      "id": "road_93_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -6935,7 +7405,12 @@
           306.9,
           -59.4
         ]
-      ]
+      ],
+      "id": "road_94_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -7006,7 +7481,12 @@
           667.2,
           -1592.8
         ]
-      ]
+      ],
+      "id": "road_95_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -7121,7 +7601,12 @@
           276.1,
           -1555.6
         ]
-      ]
+      ],
+      "id": "road_96_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -7148,7 +7633,12 @@
           110.8,
           -1590.6
         ]
-      ]
+      ],
+      "id": "road_97_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -7175,7 +7665,12 @@
           61.8,
           -1616.5
         ]
-      ]
+      ],
+      "id": "road_98_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -7222,7 +7717,12 @@
           12,
           -1381.6
         ]
-      ]
+      ],
+      "id": "road_99_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -7277,7 +7777,12 @@
           127.7,
           -1370.9
         ]
-      ]
+      ],
+      "id": "road_100_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -7320,7 +7825,12 @@
           -84.6,
           -1074.2
         ]
-      ]
+      ],
+      "id": "road_101_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -7347,7 +7857,12 @@
           -105.7,
           -1028.8
         ]
-      ]
+      ],
+      "id": "road_102_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -7370,7 +7885,12 @@
           54.7,
           -950.5
         ]
-      ]
+      ],
+      "id": "road_103_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -7397,7 +7917,12 @@
           -53.8,
           -900.4
         ]
-      ]
+      ],
+      "id": "road_104_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -7420,7 +7945,12 @@
           -73.3,
           -851.8
         ]
-      ]
+      ],
+      "id": "road_105_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -7519,7 +8049,12 @@
           325.1,
           90.9
         ]
-      ]
+      ],
+      "id": "road_106_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -7538,7 +8073,12 @@
           264.3,
           175.8
         ]
-      ]
+      ],
+      "id": "road_107_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -7657,7 +8197,12 @@
           87.3,
           -152.6
         ]
-      ]
+      ],
+      "id": "road_108_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -7688,7 +8233,12 @@
           390.9,
           -153.5
         ]
-      ]
+      ],
+      "id": "road_109_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -7707,7 +8257,12 @@
           329.7,
           -270.9
         ]
-      ]
+      ],
+      "id": "road_110_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -7770,7 +8325,12 @@
           297.7,
           -431.3
         ]
-      ]
+      ],
+      "id": "road_111_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -7801,7 +8361,12 @@
           324.7,
           -312.8
         ]
-      ]
+      ],
+      "id": "road_112_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -7816,7 +8381,12 @@
           116,
           361.8
         ]
-      ]
+      ],
+      "id": "road_113_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -7847,7 +8417,12 @@
           65.8,
           408.1
         ]
-      ]
+      ],
+      "id": "road_114_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -7922,7 +8497,12 @@
           301.9,
           323.7
         ]
-      ]
+      ],
+      "id": "road_115_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -7957,7 +8537,12 @@
           208.1,
           350.5
         ]
-      ]
+      ],
+      "id": "road_116_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -8036,7 +8621,12 @@
           399.2,
           753.6
         ]
-      ]
+      ],
+      "id": "road_117_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -8087,7 +8677,12 @@
           479.2,
           -1558.6
         ]
-      ]
+      ],
+      "id": "road_118_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -8102,7 +8697,12 @@
           174.1,
           -414.4
         ]
-      ]
+      ],
+      "id": "road_119_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -8129,7 +8729,12 @@
           -2564.3,
           -2561.3
         ]
-      ]
+      ],
+      "id": "road_120_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -8180,7 +8785,12 @@
           -2016.4,
           -2449.4
         ]
-      ]
+      ],
+      "id": "road_121_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -8203,7 +8813,12 @@
           -1795.2,
           -2150.7
         ]
-      ]
+      ],
+      "id": "road_122_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -8406,7 +9021,12 @@
           -1165.3,
           -2677.1
         ]
-      ]
+      ],
+      "id": "road_123_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -8425,7 +9045,12 @@
           -1617.4,
           -1786.9
         ]
-      ]
+      ],
+      "id": "road_124_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -8456,7 +9081,12 @@
           -1510.8,
           -1661.8
         ]
-      ]
+      ],
+      "id": "road_125_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -8483,7 +9113,12 @@
           -2171.7,
           -1592
         ]
-      ]
+      ],
+      "id": "road_126_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -8510,7 +9145,12 @@
           -2451.3,
           -1866.3
         ]
-      ]
+      ],
+      "id": "road_127_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -8541,7 +9181,12 @@
           -2813.5,
           -1810.8
         ]
-      ]
+      ],
+      "id": "road_128_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -8568,7 +9213,12 @@
           -2545.1,
           -2006.8
         ]
-      ]
+      ],
+      "id": "road_129_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -8583,7 +9233,12 @@
           -2306.9,
           -1636
         ]
-      ]
+      ],
+      "id": "road_130_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -8606,7 +9261,12 @@
           -379,
           827.1
         ]
-      ]
+      ],
+      "id": "road_131_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -8733,7 +9393,12 @@
           544.1,
           865.2
         ]
-      ]
+      ],
+      "id": "road_132_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -8764,7 +9429,12 @@
           126,
           734.2
         ]
-      ]
+      ],
+      "id": "road_133_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -8783,7 +9453,12 @@
           114.5,
           673.7
         ]
-      ]
+      ],
+      "id": "road_134_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -9014,7 +9689,12 @@
           -282.9,
           -2490.9
         ]
-      ]
+      ],
+      "id": "road_135_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -9153,7 +9833,12 @@
           -227.8,
           -2029.9
         ]
-      ]
+      ],
+      "id": "road_136_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -9196,7 +9881,12 @@
           -610.7,
           -1955
         ]
-      ]
+      ],
+      "id": "road_137_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -9299,7 +9989,12 @@
           -993.6,
           -1881.1
         ]
-      ]
+      ],
+      "id": "road_138_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -9314,7 +10009,12 @@
           -986.1,
           -1884.1
         ]
-      ]
+      ],
+      "id": "road_139_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -9377,7 +10077,12 @@
           -158.4,
           -1716.6
         ]
-      ]
+      ],
+      "id": "road_140_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -9472,7 +10177,12 @@
           -215.9,
           -1976.4
         ]
-      ]
+      ],
+      "id": "road_141_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -9519,7 +10229,12 @@
           -33.2,
           -1984.6
         ]
-      ]
+      ],
+      "id": "road_142_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -9582,7 +10297,12 @@
           364.7,
           -1914.1
         ]
-      ]
+      ],
+      "id": "road_143_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -9597,7 +10317,12 @@
           -132.4,
           -1823.5
         ]
-      ]
+      ],
+      "id": "road_144_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -9632,7 +10357,12 @@
           330.9,
           -1744
         ]
-      ]
+      ],
+      "id": "road_145_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -9667,7 +10397,12 @@
           -1148.1,
           -2570.6
         ]
-      ]
+      ],
+      "id": "road_146_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -9714,7 +10449,12 @@
           -15.4,
           -2286.7
         ]
-      ]
+      ],
+      "id": "road_147_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -9745,7 +10485,12 @@
           -225.5,
           -2393.7
         ]
-      ]
+      ],
+      "id": "road_148_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     },
     {
       "name": "",
@@ -9792,7 +10537,12 @@
           -1764.1,
           651.4
         ]
-      ]
+      ],
+      "id": "road_149_residential",
+      "surface": "concrete",
+      "lanes": 1,
+      "shoulder": 0.0,
+      "verified_width": false
     }
   ],
   "buildings": [

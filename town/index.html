@@ -112,6 +112,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { createMapEditor, loadOverridesFromIDB } from './editor.js';
 
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -240,16 +241,48 @@ function makeFacadeTex(baseHex, trimHex) {
 
 const mapData = await (await fetch('./bihpuria_map_data.json')).json();
 
-// Subtle small round base around Clock Tower island (no giant circle hiding the real Y-fork!)
-const forkBaseTex = roadTex.brick.clone(); forkBaseTex.needsUpdate = true; forkBaseTex.repeat.set(2, 2);
-const forkApron = new THREE.Mesh(
-  new THREE.CircleGeometry(6.8, 28),
-  new THREE.MeshStandardMaterial({ map: forkBaseTex, normalMap: roadTex.brickN, normalScale: new THREE.Vector2(0.85, 0.85), roughness: 0.86 })
-);
-forkApron.rotation.x = -Math.PI / 2;
-forkApron.position.set(0, 0.148, 0);
-forkApron.receiveShadow = true;
-scene.add(forkApron);
+// Compact Tapered Triangular Clock Tower Traffic Island + Police Control Booth (NO oversized circle!)
+const ctData = mapData.landmarks.find(l => l.id === 'clock_tower') || { x: 6, z: 0 };
+const islandGroup = new THREE.Group();
+const islandShape = new THREE.Shape();
+// Tapered triangle pointing north toward the fork
+islandShape.moveTo(0, -6.2);
+islandShape.lineTo(2.9, 5.2);
+islandShape.lineTo(-2.9, 5.2);
+islandShape.closePath();
+const islandExtrude = new THREE.ExtrudeGeometry(islandShape, { depth: 0.24, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 1 });
+islandExtrude.rotateX(Math.PI / 2);
+const islandMesh = new THREE.Mesh(islandExtrude, new THREE.MeshStandardMaterial({ color: 0xb6aea4, roughness: 0.90 }));
+islandMesh.position.set(0, 0.28, 0);
+islandMesh.receiveShadow = true;
+islandGroup.add(islandMesh);
+// Black & yellow kerb safety stripes + reflective bollards
+const stripeBlk = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+const stripeYel = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.6 });
+for (let s = 0; s < 6; s++) {
+  const b = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.22, 1.5), s % 2 ? stripeBlk : stripeYel);
+  b.position.set(-1.35 - s * 0.24, 0.20, -4.4 + s * 1.65); b.rotation.y = 0.22;
+  islandGroup.add(b);
+}
+for (const [bx, bz] of [[0, -5.6], [-2.4, 4.6], [2.4, 4.6]]) {
+  const bol = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.72, 8), stripeYel);
+  bol.position.set(bx, 0.64, bz);
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.12, 8), stripeBlk);
+  band.position.set(bx, 0.82, bz);
+  islandGroup.add(bol, band);
+}
+// Small roadside Traffic Police standing platform & booth on south edge of island
+const boothMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.55 });
+const boothWhite = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 });
+const booth = new THREE.Group();
+const bBase = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.95, 1.5), boothMat); bBase.position.y = 0.48;
+const bTop = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.85, 1.42), boothWhite); bTop.position.y = 1.38;
+const bRoof = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.14, 1.85), boothMat); bRoof.position.y = 1.88;
+booth.add(bBase, bTop, bRoof);
+booth.position.set(0, 0.28, 3.6);
+islandGroup.add(booth);
+islandGroup.position.set(ctData.x, 0, ctData.z);
+scene.add(islandGroup);
 
 // Directional green highway fork signboard at Clock Tower Chowk
 const forkSignMat = new THREE.MeshStandardMaterial({ map: loadRepTex('./textures/clock_fork_sign.png', true), roughness: 0.35 });
@@ -267,19 +300,33 @@ const gPoleL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 5.2, 8), po
 gPoleL.position.set(-4.6, 2.6, 0);
 const gPoleR = gPoleL.clone(); gPoleR.position.x = 4.6;
 gantry.add(gBoard, gPoleL, gPoleR);
-gantry.position.set(-1.8, 0, -32);
+gantry.position.set(-1.8, 0, -46);
 gantry.rotation.y = 0;
 scene.add(gantry);
 
-// Build ALL 150 real OSM roads & 143 residential by-lanes as CONTINUOUS MITER-JOINED RIBBONS
-// (Zero disconnected rotated rectangles, zero wedge gaps at turns, continuous UVs!)
+// Unified Shared Road-Width Configuration (single source of truth for rendering, collisions, AI, clearance & editor)
+const ROAD_DEFAULT_W = { primary: 7.0, trunk: 7.0, secondary: 5.5, tertiary: 5.5, residential: 3.6 };
+const SURFACE_LABEL = {
+  brick_paver: 'Block Brick Pavers',
+  two_lane_asphalt: 'Two-Lane Asphalt',
+  dusty_asphalt: 'Dusty Asphalt',
+  concrete: 'Concrete',
+  gravel: 'Gravel',
+  mud: 'Unpaved / Mud'
+};
+const roadGroup = new THREE.Group();
+scene.add(roadGroup);
+const roadMeshes = [];
+const poleGroup = new THREE.Group();
+scene.add(poleGroup);
+
 const trafficPaths = [];
 const roadPtsCheck = [];
 const roadSegsMeta = [];
 let prevPole = null;
 
-function buildRibbon(pts, width, y, uScale, vLen, mat) {
-  if (pts.length < 2) return;
+function buildRibbon(pts, width, y, uScale, vLen, mat, roadRef = null) {
+  if (pts.length < 2) return null;
   const hw = width * 0.5;
   const pos = [], uvs = [], idx = [];
   let accLen = 0;
@@ -329,7 +376,9 @@ function buildRibbon(pts, width, y, uScale, vLen, mat) {
   g.computeVertexNormals();
   const m = new THREE.Mesh(g, mat);
   m.receiveShadow = true;
-  scene.add(m);
+  if (roadRef) { m.userData.road = roadRef; roadMeshes.push(m); }
+  roadGroup.add(m);
+  return m;
 }
 
 const matBrick = new THREE.MeshStandardMaterial({
@@ -348,77 +397,70 @@ const matByLane = new THREE.MeshStandardMaterial({
   map: roadTex.bylane, normalMap: roadTex.bylaneN,
   normalScale: new THREE.Vector2(0.95, 0.95), roughness: 0.92, side: THREE.DoubleSide
 });
+const matGravel = new THREE.MeshStandardMaterial({ color: 0x9b8f7e, roughness: 0.98, side: THREE.DoubleSide });
+const matMud = new THREE.MeshStandardMaterial({ color: 0x7b5c3e, roughness: 0.99, side: THREE.DoubleSide });
+const SURF_MAT = {
+  brick_paver: matBrick, two_lane_asphalt: matTwoLane, dusty_asphalt: matDusty,
+  concrete: matByLane, gravel: matGravel, mud: matMud
+};
 
-for (const r of mapData.roads) {
-  const isMain = r.hw === 'primary' || r.hw === 'trunk';
-  const isTert = r.hw === 'secondary' || r.hw === 'tertiary';
-  const yOff = isMain ? 0.16 : (isTert ? 0.125 : 0.095);
+function rebuildRoads() {
+  while (roadGroup.children.length) roadGroup.remove(roadGroup.children[0]);
+  while (poleGroup.children.length) poleGroup.remove(poleGroup.children[0]);
+  roadMeshes.length = 0;
+  trafficPaths.length = 0;
+  roadPtsCheck.length = 0;
+  roadSegsMeta.length = 0;
+  prevPole = null;
 
-  if (isMain) {
-    // Split SH 43 into Town Core (block brick pavers) vs Outer Highway (2-lane marked asphalt)
-    const core = [], outer = [];
+  for (const r of mapData.roads) {
+    const isMain = r.hw === 'primary' || r.hw === 'trunk';
+    const isTert = r.hw === 'secondary' || r.hw === 'tertiary';
+    const yOff = isMain ? 0.16 : (isTert ? 0.125 : 0.095);
+    // Single shared width & shoulder from road JSON (no hardcoded overrides!)
+    const w = Math.max(2.0, Number(r.w) || ROAD_DEFAULT_W[r.hw] || 3.6);
+    const sh = Math.max(0, Number(r.shoulder ?? (isMain ? 0.5 : (isTert ? 0.4 : 0.0))));
+    const surf = r.surface || (isMain ? 'brick_paver' : (isTert ? 'dusty_asphalt' : 'concrete'));
+    const mat = SURF_MAT[surf] || matByLane;
+    const uScale = surf === 'two_lane_asphalt' ? 1.0 : Math.max(1.0, w / 4.8);
+    const vLen = surf === 'two_lane_asphalt' ? 12.0 : (surf === 'brick_paver' ? 6.0 : 7.5);
+
+    if (sh > 0.05) {
+      buildRibbon(r.pts, w + sh * 2.0, yOff - 0.028, 1, 10, curbMat, null);
+    }
+    buildRibbon(r.pts, w, yOff, uScale, vLen, mat, r);
+
+    const surfName = `${r.name || r.hw.toUpperCase()} • ${SURFACE_LABEL[surf] || surf} (${w}m)`;
     for (let i = 0; i < r.pts.length - 1; i++) {
       const p1 = r.pts[i], p2 = r.pts[i+1];
-      const d = Math.hypot((p1[0]+p2[0])*0.5, (p1[1]+p2[1])*0.5);
-      if (d <= 900) core.push([p1, p2]); else outer.push([p1, p2]);
-    }
-    const stitch = segs => {
-      const chains = [];
-      for (const [p1, p2] of segs) {
-        const last = chains[chains.length - 1];
-        if (last && last[last.length-1][0] === p1[0] && last[last.length-1][1] === p1[1]) last.push(p2);
-        else chains.push([p1, p2]);
-      }
-      return chains;
-    };
-    for (const ch of stitch(core)) {
-      buildRibbon(ch, 11.2, yOff - 0.032, 1, 10, curbMat);
-      buildRibbon(ch, 8.8, yOff, 1.6, 6.5, matBrick);
-    }
-    for (const ch of stitch(outer)) {
-      buildRibbon(ch, 10.6, yOff - 0.032, 1, 10, curbMat);
-      buildRibbon(ch, 8.2, yOff, 1.0, 12.0, matTwoLane);
-    }
-  } else if (isTert) {
-    buildRibbon(r.pts, 8.0, yOff - 0.025, 1, 10, curbMat);
-    buildRibbon(r.pts, 6.2, yOff, 1.2, 8.0, matDusty);
-  } else {
-    buildRibbon(r.pts, 3.8, yOff, 1.0, 6.0, matByLane);
-  }
-
-  for (let i = 0; i < r.pts.length - 1; i++) {
-    const p1 = r.pts[i], p2 = r.pts[i+1];
-    const mx = (p1[0]+p2[0])*0.5, mz = (p1[1]+p2[1])*0.5;
-    const distTown = Math.hypot(mx, mz);
-    const surfName = isMain
-      ? (distTown <= 900 ? 'SH 43 • Block Brick Pavers' : 'SH 43 • Two-Lane Highway')
-      : (isTert ? 'Badati Ghat / Town Rd • Dusty Asphalt' : 'Residential By-Lane • Concrete');
-    roadPtsCheck.push([mx, mz]);
-    roadSegsMeta.push({ x: p1[0], z: p1[1], dx: p2[0]-p1[0], dz: p2[1]-p1[1], len2: (p2[0]-p1[0])**2 + (p2[1]-p1[1])**2 || 1, mx, mz, surfName, isMain, halfW: isMain ? 4.4 : (isTert ? 3.1 : 1.9) });
-
-    // Streetlamps & overhead power lines along SH 43
-    if (isMain && i % 2 === 0) {
       const dx = p2[0]-p1[0], dz = p2[1]-p1[1];
-      const ang = Math.atan2(dx, dz);
-      const px = Math.cos(ang), pz = -Math.sin(ang);
-      const lx = mx + px * 6.0, lz = mz + pz * 6.0;
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 6.8, 6), poleMat);
-      pole.position.set(lx, 3.4, lz);
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.08, 0.08), poleMat);
-      arm.position.set(lx - px * 0.55, 6.6, lz - pz * 0.55); arm.rotation.y = ang;
-      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), lampGlow);
-      bulb.position.set(lx - px * 1.1, 6.5, lz - pz * 1.1);
-      scene.add(pole, arm, bulb);
-      if (prevPole && Math.hypot(lx - prevPole.x, lz - prevPole.z) < 75) {
-        const mid = new THREE.Vector3((lx + prevPole.x)*0.5, 5.75, (lz + prevPole.z)*0.5);
-        const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(prevPole.x, 6.3, prevPole.z), mid, new THREE.Vector3(lx, 6.3, lz));
-        scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(10)), wireMat));
+      const mx = (p1[0]+p2[0])*0.5, mz = (p1[1]+p2[1])*0.5;
+      roadPtsCheck.push([mx, mz]);
+      roadSegsMeta.push({ x: p1[0], z: p1[1], dx, dz, len2: dx*dx + dz*dz || 1, mx, mz, surfName, isMain, halfW: w * 0.5 });
+
+      if (isMain && i % 2 === 0) {
+        const ang = Math.atan2(dx, dz);
+        const px = Math.cos(ang), pz = -Math.sin(ang);
+        const lx = mx + px * (w * 0.5 + sh + 1.25), lz = mz + pz * (w * 0.5 + sh + 1.25);
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 6.8, 6), poleMat);
+        pole.position.set(lx, 3.4, lz);
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.08, 0.08), poleMat);
+        arm.position.set(lx - px * 0.55, 6.6, lz - pz * 0.55); arm.rotation.y = ang;
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), lampGlow);
+        bulb.position.set(lx - px * 1.1, 6.5, lz - pz * 1.1);
+        poleGroup.add(pole, arm, bulb);
+        if (prevPole && Math.hypot(lx - prevPole.x, lz - prevPole.z) < 75) {
+          const mid = new THREE.Vector3((lx + prevPole.x)*0.5, 5.75, (lz + prevPole.z)*0.5);
+          const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(prevPole.x, 6.3, prevPole.z), mid, new THREE.Vector3(lx, 6.3, lz));
+          poleGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(10)), wireMat));
+        }
+        prevPole = { x: lx, z: lz };
       }
-      prevPole = { x: lx, z: lz };
     }
+    if ((isMain || isTert) && r.pts.length >= 3) trafficPaths.push(r.pts);
   }
-  if ((isMain || isTert) && r.pts.length >= 3) trafficPaths.push(r.pts);
 }
+rebuildRoads();
 
 // Build ALL 298 real OSM building footprints with real Bihpuria colors + market awnings
 const facMats = [
@@ -443,8 +485,11 @@ function landing(lm) {
   const clock = lm.id === 'clock_tower', police = lm.id === 'police_station';
   const hit = nearestRoad(clock ? -2 : lm.x, clock ? -24 : lm.z, clock || police);
   if (!hit) return { x: lm.x, z: lm.z, yaw: 0 };
+  // For Clock Tower, explicitly orient vehicle & chase camera TOWARD the Clock Tower landmark!
+  if (clock) {
+    return { x: hit.X, z: hit.Z, yaw: Math.atan2(hit.X - lm.x, hit.Z - lm.z) };
+  }
   const { dx, dz } = hit.seg;
-  // Car forward is -Z rotated by yaw -> (-sin(yaw), -cos(yaw))
   return { x: hit.X, z: hit.Z, yaw: Math.atan2(-dx, -dz) };
 }
 
@@ -488,16 +533,63 @@ for (let i = 0; i < mapData.buildings.length; i++) {
   }
 }
 
-// Load ALL 10 Blender-sculpted PBR .glb Hero Landmarks
+// Load ALL 10 Blender-sculpted PBR .glb Hero Landmarks with bbox grounding & Clock Tower procedural fallback!
 const loader = new GLTFLoader();
+const landmarkGroups = new Map();
+
+function makeFallbackClockTower() {
+  const g = new THREE.Group();
+  const shaft = new THREE.Mesh(new THREE.BoxGeometry(2.2, 5.2, 2.2), new THREE.MeshStandardMaterial({ color: 0x9c8b7f, roughness: 0.8 }));
+  shaft.position.y = 2.6;
+  const top = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.0, 2.5), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 }));
+  top.position.y = 6.2;
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(2.2, 1.9, 4), new THREE.MeshStandardMaterial({ color: 0x993430, roughness: 0.65 }));
+  roof.position.y = 8.15; roof.rotation.y = Math.PI / 4;
+  g.add(shaft, top, roof);
+  return g;
+}
+
 for (const lm of mapData.landmarks) {
+  const grp = new THREE.Group();
+  grp.userData.lmId = lm.id;
+  grp.position.set(lm.x, lm.id === 'clock_tower' ? 0.28 : 0, lm.z);
+  grp.rotation.y = (lm.rot || 0) + Math.PI;
+  grp.userData.baseY = grp.position.y;
+  scene.add(grp);
+  landmarkGroups.set(lm.id, grp);
+
   loader.load(`./models/${lm.glb}`, gltf => {
     const m = gltf.scene;
-    m.position.set(lm.x, 0, lm.z);
-    m.rotation.y = (lm.rot || 0) + Math.PI;
-    m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-    scene.add(m);
+    m.traverse(o => {
+      if (o.isMesh) {
+        o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
+      }
+    });
+    // Seat bottom of model accurately on ground / island surface
+    const box = new THREE.Box3().setFromObject(m);
+    if (isFinite(box.min.y)) m.position.y -= box.min.y;
+    grp.add(m);
+  }, undefined, err => {
+    console.warn(`GLB load error for ${lm.glb}:`, err);
+    if (lm.id === 'clock_tower') grp.add(makeFallbackClockTower());
   });
+}
+
+function rebuildColliders() {
+  boxColliders.length = 0;
+  for (const lm of mapData.landmarks) {
+    const [hx, hz] = LM_HALF_EXTENTS[lm.id] || [7.0, 5.0];
+    const rot = Math.abs(Math.sin(lm.rot || 0)) > 0.7;
+    boxColliders.push({ cx: lm.x, cz: lm.z, hx: rot ? hz : hx, hz: rot ? hx : hz });
+  }
+  for (let i = 0; i < mapData.buildings.length; i++) {
+    const b = mapData.buildings[i];
+    if (mapData.landmarks.some(lm => Math.hypot(lm.x - b.x, lm.z - b.z) < 22)) continue;
+    const hit = nearestRoad(b.x, b.z, false);
+    const rad = Math.hypot(b.w, b.d) * 0.5;
+    if (hit && hit.dist < rad + hit.seg.halfW + 0.8) continue;
+    boxColliders.push({ cx: b.x, cz: b.z, hx: b.w * 0.5, hz: b.d * 0.5 });
+  }
 }
 
 // Scatter Assam Shade Trees cleanly outside road edges
@@ -524,6 +616,8 @@ carGroup.add(carBodyPivot);
 const startLm = mapData.landmarks.find(l => l.id === 'clock_tower') || { x: 6, z: 0, id: 'clock_tower' };
 const startPose = landing(startLm);
 carGroup.position.set(startPose.x, 0.16, startPose.z);
+camera.position.set(startPose.x + Math.sin(startPose.yaw) * 9.0, 4.1, startPose.z + Math.cos(startPose.yaw) * 9.0);
+camera.lookAt(startLm.x, 3.2, startLm.z);
 scene.add(carGroup);
 
 // Dynamic rear brake glow toggle stub (real taillight geometry is inside Strada's .car mesh!)
@@ -738,12 +832,49 @@ const gearSpeeds = [0, 15, 29, 43, 57, 70];
 const MAX_CAR_MS = 70 / 3.6; // Strict 70 km/h town speed cap (19.44 m/s)
 const CAR_COL_R = 1.65;
 
+// --- Live Visual 3D Map Editor & F8 Road Audit Mode (/town/?editor=true) ---
+let fpsAccum = 0, fpsFrames = 0, lastFps = 60;
+const editor = createMapEditor({
+  scene, renderer, perspCam: camera, mapData,
+  landmarkGroups, roadMeshes, boxColliders, nearestRoad,
+  rebuildRoads, rebuildColliders,
+  enterDriveAt: (x, z, yaw) => {
+    carGroup.position.set(x, 0.16, z);
+    carYaw = yaw; fwdVel = 0; latVel = 0; suspPitch = 0; suspRoll = 0;
+    camera.position.set(x + Math.sin(carYaw) * 9.0, 4.1, z + Math.cos(carYaw) * 9.0);
+    camera.lookAt(x - Math.sin(carYaw) * 10, 1.8, z - Math.cos(carYaw) * 10);
+  },
+  getStats: () => ({ fps: lastFps, calls: renderer.info.render.calls }),
+  onToggle: isOn => {
+    document.getElementById('hudTop').style.display = isOn ? 'none' : 'flex';
+    document.getElementById('tpBar').style.display = isOn ? 'none' : 'flex';
+    document.getElementById('speedo').style.display = isOn ? 'none' : 'block';
+    document.getElementById('audioBtn').style.display = isOn ? 'none' : 'block';
+    document.getElementById('carBtn').style.display = isOn ? 'none' : 'block';
+    if (!isOn) { camera.fov = 60; camera.updateProjectionMatrix(); }
+  }
+});
+
+// Restore saved local editor corrections from IndexedDB if present
+loadOverridesFromIDB().then(saved => { if (saved) editor.applySaved(saved); });
+if (new URLSearchParams(location.search).get('editor') === 'true') editor.toggle(true);
+window.addEventListener('keydown', e => { if (e.code === 'F8') { e.preventDefault(); editor.toggle(); } });
+
 document.getElementById('loading').style.display = 'none';
 
 function animate(now) {
   requestAnimationFrame(animate);
   const dt = Math.min(0.05, Math.max(0.008, (now - lastDt) / 1000));
   lastDt = now;
+  fpsAccum += dt; fpsFrames++;
+  if (fpsAccum >= 0.5) { lastFps = Math.round(fpsFrames / fpsAccum); fpsAccum = 0; fpsFrames = 0; }
+
+  // When Editor Mode is active, disable driving controls & render editor camera
+  if (editor.isActive()) {
+    editor.update();
+    renderer.render(scene, editor.getCamera());
+    return;
+  }
 
   const thr = (keys['KeyW'] || keys['ArrowUp'] || touch.f) ? 1 : 0;
   const brk = (keys['KeyS'] || keys['ArrowDown'] || touch.b) ? 1 : 0;
