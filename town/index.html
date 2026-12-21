@@ -261,14 +261,14 @@ const lampGlow = new THREE.MeshBasicMaterial({ color: 0xfef08a });
 const awningMats = [0x1d4ed8, 0x991b1b, 0x581c87, 0x065f46, 0xb45309].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.78 }));
 
 const gantry = new THREE.Group();
-const gBoard = new THREE.Mesh(new THREE.BoxGeometry(7.6, 2.1, 0.16), forkSignMat);
+const gBoard = new THREE.Mesh(new THREE.BoxGeometry(9.6, 2.1, 0.16), forkSignMat);
 gBoard.position.set(0, 4.4, 0.16);
 const gPoleL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 5.2, 8), poleMat);
-gPoleL.position.set(-2.9, 2.6, 0);
-const gPoleR = gPoleL.clone(); gPoleR.position.x = 2.9;
+gPoleL.position.set(-4.6, 2.6, 0);
+const gPoleR = gPoleL.clone(); gPoleR.position.x = 4.6;
 gantry.add(gBoard, gPoleL, gPoleR);
-gantry.position.set(7.5, 0, 10.0);
-gantry.rotation.y = -0.18;
+gantry.position.set(-1.8, 0, -32);
+gantry.rotation.y = 0;
 scene.add(gantry);
 
 // Build ALL 150 real OSM roads & 143 residential by-lanes as CONTINUOUS MITER-JOINED RIBBONS
@@ -394,7 +394,7 @@ for (const r of mapData.roads) {
       ? (distTown <= 900 ? 'SH 43 • Block Brick Pavers' : 'SH 43 • Two-Lane Highway')
       : (isTert ? 'Badati Ghat / Town Rd • Dusty Asphalt' : 'Residential By-Lane • Concrete');
     roadPtsCheck.push([mx, mz]);
-    roadSegsMeta.push({ mx, mz, surfName });
+    roadSegsMeta.push({ x: p1[0], z: p1[1], dx: p2[0]-p1[0], dz: p2[1]-p1[1], len2: (p2[0]-p1[0])**2 + (p2[1]-p1[1])**2 || 1, mx, mz, surfName, isMain, halfW: isMain ? 4.4 : (isTert ? 3.1 : 1.9) });
 
     // Streetlamps & overhead power lines along SH 43
     if (isMain && i % 2 === 0) {
@@ -427,9 +427,34 @@ const facMats = [
 ].map(([b, tr]) => new THREE.MeshStandardMaterial({ map: makeFacadeTex(b, tr), roughness: 0.84 }));
 const roofMat = new THREE.MeshStandardMaterial({ color: 0x6c483c, roughness: 0.60, metalness: 0.25 });
 
+// Exact road centerline projection & conservative clearance helper (from ChatGPT v4.1 audit!)
+function nearestRoad(x, z, primary = false) {
+  let best = null, min = Infinity;
+  for (const seg of roadSegsMeta) {
+    if (primary && !seg.isMain) continue;
+    const t = Math.max(0, Math.min(1, ((x - seg.x) * seg.dx + (z - seg.z) * seg.dz) / seg.len2));
+    const X = seg.x + t * seg.dx, Z = seg.z + t * seg.dz;
+    const dist = Math.hypot(x - X, z - Z);
+    if (dist < min) { min = dist; best = { X, Z, dist, seg }; }
+  }
+  return best;
+}
+function landing(lm) {
+  const clock = lm.id === 'clock_tower', police = lm.id === 'police_station';
+  const hit = nearestRoad(clock ? -2 : lm.x, clock ? -24 : lm.z, clock || police);
+  if (!hit) return { x: lm.x, z: lm.z, yaw: 0 };
+  const { dx, dz } = hit.seg;
+  // Car forward is -Z rotated by yaw -> (-sin(yaw), -cos(yaw))
+  return { x: hit.X, z: hit.Z, yaw: Math.atan2(-dx, -dz) };
+}
+
 for (let i = 0; i < mapData.buildings.length; i++) {
   const b = mapData.buildings[i];
   if (mapData.landmarks.some(lm => Math.hypot(lm.x - b.x, lm.z - b.z) < 22)) continue;
+  // Conservative road clearance filter: skip generic OSM boxes whose footprint clips a road
+  const hit = nearestRoad(b.x, b.z, false);
+  const rad = Math.hypot(b.w, b.d) * 0.5;
+  if (hit && hit.dist < rad + hit.seg.halfW + 0.8) continue;
   const wall = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), facMats[i % facMats.length]);
   wall.position.set(b.x, b.h / 2, b.z);
   wall.castShadow = true; wall.receiveShadow = true;
@@ -479,8 +504,9 @@ loader.load('./models/assam_tree.glb', gltf => {
 const carGroup = new THREE.Group();
 const carBodyPivot = new THREE.Group();
 carGroup.add(carBodyPivot);
-const startLm = mapData.landmarks.find(l => l.id === 'clock_tower') || { x: 0, z: 0 };
-carGroup.position.set(startLm.x - 4, 0.16, startLm.z + 27);
+const startLm = mapData.landmarks.find(l => l.id === 'clock_tower') || { x: 6, z: 0, id: 'clock_tower' };
+const startPose = landing(startLm);
+carGroup.position.set(startPose.x, 0.16, startPose.z);
 scene.add(carGroup);
 
 // Dynamic rear brake glow toggle stub (real taillight geometry is inside Strada's .car mesh!)
@@ -603,20 +629,18 @@ loader.load('./models/erickshaw.glb', gltf => {
   }
 });
 
-// Quick Teleport Bar (snaps car + camera cleanly facing landmark front!)
+// Quick Teleport Bar (exact road-snapped landing facing along road!)
 const tpBar = document.getElementById('tpBar');
 for (const lm of mapData.landmarks) {
   const b = document.createElement('button');
   b.className = 'tpBtn';
   b.textContent = lm.label.replace(' Bihpuria', '');
   b.onclick = () => {
-    const fy = (lm.rot || 0) + Math.PI;
-    const nx = Math.sin(fy), nz = Math.cos(fy);
-    const dist = lm.id === 'clock_tower' ? 27 : 24;
-    carGroup.position.set(lm.x + nx * dist, 0.08, lm.z + nz * dist);
-    carYaw = fy; fwdVel = 0; latVel = 0; suspPitch = 0; suspRoll = 0;
-    camera.position.set(carGroup.position.x + Math.sin(carYaw) * 9.0, 4.1, carGroup.position.z + Math.cos(carYaw) * 9.0);
-    camera.lookAt(lm.x, 3.2, lm.z);
+    const p = landing(lm);
+    carGroup.position.set(p.x, 0.16, p.z);
+    carYaw = p.yaw; fwdVel = 0; latVel = 0; suspPitch = 0; suspRoll = 0;
+    camera.position.set(p.x + Math.sin(carYaw) * 9.0, 4.1, p.z + Math.cos(carYaw) * 9.0);
+    camera.lookAt(p.x - Math.sin(carYaw) * 10, 1.8, p.z - Math.cos(carYaw) * 10);
   };
   tpBar.appendChild(b);
 }
@@ -649,8 +673,9 @@ window.addEventListener('keydown', e => {
   if (!audioCtx && ['KeyW','ArrowUp','KeyA','KeyD'].includes(e.code)) { /* leave opt-in via button */ }
   keys[e.code] = true;
   if (e.code === 'KeyR') {
-    carGroup.position.set(startLm.x - 4, 0.08, startLm.z + 27);
-    carYaw = -0.14; fwdVel = 0; latVel = 0; suspPitch = 0; suspRoll = 0;
+    const p = landing(startLm);
+    carGroup.position.set(p.x, 0.16, p.z);
+    carYaw = p.yaw; fwdVel = 0; latVel = 0; suspPitch = 0; suspRoll = 0;
   }
 });
 window.addEventListener('keyup', e => keys[e.code] = false);
@@ -688,7 +713,7 @@ function drawMinimap() {
 }
 
 // --- Strada-Style Bicycle/Drift Physics State ---
-let carYaw = -0.14, fwdVel = 0, latVel = 0, steerAng = 0;
+let carYaw = startPose.yaw, fwdVel = 0, latVel = 0, steerAng = 0;
 let suspPitch = 0, suspRoll = 0, lastDt = performance.now();
 const gearSpeeds = [0, 26, 52, 82, 114, 155];
 
