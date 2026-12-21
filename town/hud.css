@@ -1,0 +1,46 @@
+#tpBar{top:calc(env(safe-area-inset-top) + 94px);left:max(12px,env(safe-area-inset-left));max-width:95vw;gap:6px;z-index:30}
+#tpBar button,#audioBtn,#carBtn,.tbtn{border:1px solid #e2f3ff45;background:linear-gradient(145deg,#18304af5,#071220ed);color:white;box-shadow:0 4px 18px #00152942,inset 0 1px #ffffff18;backdrop-filter:blur(14px);border-radius:15px;padding:10px 13px;font:650 13px system-ui;cursor:pointer;touch-action:none}
+#tpBar #places{background:#102137ef;box-shadow:0 14px 50px #0006;border:1px solid #ffffff30;border-radius:19px;overflow:auto;position:absolute;top:46px;left:0;width:min(310px,90vw);max-height:calc(100dvh - 160px);padding:6px;backdrop-filter:blur(22px)}
+#places .tpBtn{display:block;text-align:left;width:100%;background:none;border:none;box-shadow:none;padding:12px;touch-action:pan-y}
+#places button:hover,#places button:focus{background:#3f728b80}
+#tpBar #dest{color:#a2f9e3;max-width:48vw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#touch{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));align-items:end;pointer-events:none;gap:6px}
+#touch button{pointer-events:auto;touch-action:none;width:clamp(49px,10vw,78px);height:clamp(58px,14vh,92px);border-radius:21px;font-size:21px;padding:0}
+#touch button:active{background:#09755e;transform:scale(.96)}
+#touch #bH{margin-left:auto;font-size:11px;height:50px}
+#touch #bF{background:#057a61eb}#touch #bB{background:#9b403dec}
+#wear{font-size:11px;color:#ffdf92}
+body.editing #touch{display:none}
+@media(pointer:coarse),(max-width:768px){
+ #hudTop{top:max(7px,env(safe-area-inset-top));left:max(9px,env(safe-area-inset-left));right:max(9px,env(safe-area-inset-right))}
+ #minimap{width:clamp(70px,18vmin,102px);height:auto}
+ #hudTop .panel{padding:5px 9px;max-width:65vw}#hudTop .title,#roadBadge,#speedo .sub{display:none}
+ #nearLabel{font-size:10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ #tpBar{top:calc(max(7px,env(safe-area-inset-top)) + 32px);left:max(9px,env(safe-area-inset-left))}
+ #tpBar button,#carBtn,#audioBtn{padding:8px 9px;font-size:11px;min-height:39px}
+ #tpBar #places{max-height:calc(100dvh - 108px)}
+ #carBtn,#audioBtn{position:static;max-width:24vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #tpBar{max-width:calc(100vw - 118px)}
+ #speedo{left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));padding:5px 10px;min-width:98px}
+ #spdNum{font-size:21px}#gearBox{font-size:11px}#rpmTrack{margin-top:3px}
+}
+@media(max-width:590px){#speedo{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 99px)}#tpBar #places{top:88px;max-height:calc(100dvh - 145px)}}
+#tpBar{max-width:calc(100vw - 215px);align-items:center}
+#tpBar #audioBtn,#tpBar #carBtn{position:static;transform:none;max-width:145px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#tpBar button{min-height:40px;padding:8px 11px;font-size:12px}
+#tpBar #places{top:calc(100% + 5px);max-height:min(50dvh,400px);overscroll-behavior:contain;touch-action:pan-y}
+#places [hidden]{display:none!important}
+#places input{position:sticky;top:0;width:100%;padding:12px;background:#233751;color:white;border:1px solid #70b6dd66;border-radius:12px;font-size:16px}
+#places input::placeholder{color:#b7cde7}
+#c{touch-action:none;cursor:grab}#c:active{cursor:grabbing}
+@media(max-width:900px),(pointer:coarse){
+ #tpBar{max-width:calc(100vw - 105px);gap:3px}
+ #tpBar button{min-height:34px;font-size:11px;padding:5px 8px}
+ #tpBar #carBtn{max-width:92px}
+ #tpBar #places{position:fixed;top:80px;left:9px;max-height:calc(100dvh - 102px)}
+}
+#tpBar #places button{touch-action:pan-y;min-height:44px}
+#tpBar #places button:hover{background:#376586}
+#tpBar #places button:focus-visible{outline:2px solid #77d5ca}
+#tpBar #dest{max-width:min(245px,52vw)}
+#tpBar #places[hidden]{display:none}
