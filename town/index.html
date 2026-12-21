@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Bihpuria 3D Open-World Town — K10 Car Race</title>
+<title>K10 Car Race — Bihpuria 3D Open-World Town (v4)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
   body { background: #0f172a; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; }
@@ -13,30 +13,47 @@
     align-items: flex-start; pointer-events: none; gap: 10px; z-index: 20;
   }
   .panel {
-    background: rgba(10,15,28,0.82); backdrop-filter: blur(8px);
-    border: 1px solid rgba(56,189,248,0.35); border-radius: 14px; padding: 10px 14px; pointer-events: auto;
+    background: rgba(10,15,28,0.84); backdrop-filter: blur(8px);
+    border: 1px solid rgba(56,189,248,0.38); border-radius: 14px; padding: 10px 14px; pointer-events: auto;
   }
   .title { font-size: 0.95rem; font-weight: 800; color: #38bdf8; }
-  .sub { font-size: 0.78rem; color: #cbd5e1; margin-top: 2px; }
+  .sub { font-size: 0.76rem; color: #cbd5e1; margin-top: 2px; }
+  #roadBadge {
+    display: inline-block; margin-top: 5px; padding: 2px 8px; border-radius: 999px;
+    font-size: 0.70rem; font-weight: 800; background: rgba(245,158,11,0.22);
+    border: 1px solid rgba(251,191,36,0.55); color: #fde68a;
+  }
   #tpBar {
-    position: fixed; top: 72px; left: 12px; z-index: 20; display: flex; flex-wrap: wrap; gap: 5px; max-width: 340px;
+    position: fixed; top: 96px; left: 12px; z-index: 20; display: flex; flex-wrap: wrap; gap: 5px; max-width: 360px;
   }
   .tpBtn {
-    background: rgba(15,23,42,0.82); border: 1px solid rgba(148,163,184,0.32); color: #e2e8f0;
-    border-radius: 8px; padding: 4px 8px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
+    background: rgba(15,23,42,0.84); border: 1px solid rgba(148,163,184,0.32); color: #e2e8f0;
+    border-radius: 8px; padding: 4px 8px; font-size: 0.71rem; font-weight: 700; cursor: pointer;
   }
   .tpBtn:hover { border-color: #38bdf8; color: #38bdf8; }
-  #minimap { border-radius: 14px; background: rgba(10,15,28,0.86); border: 1px solid rgba(56,189,248,0.35); }
+  #minimap { border-radius: 14px; background: rgba(10,15,28,0.86); border: 1px solid rgba(56,189,248,0.38); }
   #speedo {
-    position: fixed; bottom: 16px; left: 16px; z-index: 20;
-    background: rgba(10,15,28,0.82); border: 1px solid rgba(52,211,153,0.4); border-radius: 14px; padding: 10px 16px;
+    position: fixed; bottom: 16px; left: 16px; z-index: 20; min-width: 146px;
+    background: rgba(10,15,28,0.86); border: 1px solid rgba(52,211,153,0.45); border-radius: 14px; padding: 10px 14px;
   }
-  #spdNum { font-size: 1.9rem; font-weight: 900; color: #34d399; line-height: 1; }
+  .spdRow { display: flex; align-items: baseline; gap: 10px; }
+  #spdNum { font-size: 2.0rem; font-weight: 900; color: #34d399; line-height: 1; }
+  #gearBox {
+    background: rgba(56,189,248,0.2); border: 1px solid rgba(56,189,248,0.5); color: #7dd3fc;
+    font-weight: 900; font-size: 0.85rem; border-radius: 6px; padding: 2px 7px;
+  }
+  #rpmTrack { height: 5px; background: rgba(148,163,184,0.22); border-radius: 999px; margin-top: 7px; overflow: hidden; }
+  #rpmBar { height: 100%; width: 14%; background: linear-gradient(90deg, #34d399, #facc15, #f43f5e); }
+  #audioBtn {
+    position: fixed; bottom: 16px; left: 252px; z-index: 20; cursor: pointer;
+    background: rgba(10,15,28,0.84); border: 1px solid rgba(148,163,184,0.38); color: #e2e8f0;
+    border-radius: 10px; padding: 8px 12px; font-size: 0.72rem; font-weight: 700;
+  }
   #touch { position: fixed; bottom: 16px; right: 16px; z-index: 25; display: none; gap: 8px; }
   @media (pointer: coarse), (max-width: 768px) { #touch { display: flex; } }
   .tbtn {
     width: 54px; height: 50px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.28);
-    background: rgba(15,23,42,0.82); color: #fff; font-size: 1.2rem; font-weight: 800;
+    background: rgba(15,23,42,0.84); color: #fff; font-size: 1.2rem; font-weight: 800;
   }
   #loading {
     position: fixed; inset: 0; z-index: 50; background: #070b14;
@@ -54,24 +71,30 @@
 </head>
 <body>
 <div id="loading">
-  <h2 style="color:#38bdf8;">🗺️ Loading Bihpuria 3D Open-World Town…</h2>
-  <p style="color:#94a3b8;font-size:0.9rem;">150 Real Roads &amp; By-Lanes • 298 Buildings • Blender PBR Cars, Trees &amp; Landmarks</p>
+  <h2 style="color:#38bdf8;">K10 Car Race — Bihpuria 3D Town (v4)</h2>
+  <p style="color:#94a3b8;font-size:0.9rem;">150 Real Roads &amp; By-Lanes • Strada Drift Physics • PBR Brick Pavers &amp; Landmarks</p>
 </div>
 <canvas id="c"></canvas>
 
 <div id="hudTop">
   <div class="panel">
-    <div class="title">🏙️ Bihpuria 3D Open-World Town</div>
-    <div class="sub" id="nearLabel">Near: K-10 Classes Bihpuria • WASD / Arrows to drive</div>
+    <div class="title">K10 Car Race — Bihpuria 3D (Option A)</div>
+    <div class="sub" id="nearLabel">Near: Clock Tower Chowk • WASD / Arrows • Space = Handbrake Drift</div>
+    <div id="roadBadge">SH 43 • Block Brick Pavers</div>
   </div>
-  <canvas id="minimap" width="160" height="160"></canvas>
+  <canvas id="minimap" width="168" height="168"></canvas>
 </div>
 <div id="tpBar"></div>
 
 <div id="speedo">
-  <div id="spdNum">0</div>
-  <div class="sub">KM/H • R = Reset</div>
+  <div class="spdRow">
+    <div id="spdNum">0</div>
+    <div id="gearBox">G1</div>
+  </div>
+  <div id="rpmTrack"><div id="rpmBar"></div></div>
+  <div class="sub" style="margin-top:4px;">KM/H • R = Reset • Space = Drift</div>
 </div>
+<button id="audioBtn">Engine Audio: OFF</button>
 
 <div id="touch">
   <button class="tbtn" id="bL">◀</button>
@@ -85,25 +108,25 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const canvas = document.getElementById('c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.08;
+renderer.toneMappingExposure = 1.06;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0xd8e8f2, 0.0012);
+scene.fog = new THREE.FogExp2(0xdde6ee, 0.00105);
 
-// Warm golden-blue Assam Sky Dome Shader (matching crisp Feb 2024 Street View photos)
+// Procedural Assam sky dome + PMREM environment reflection cubemap (gives Strada-like clearcoat shine!)
 const skyMat = new THREE.ShaderMaterial({
   side: THREE.BackSide,
   depthWrite: false,
   uniforms: {
-    topColor: { value: new THREE.Color(0x3a82c4) },
-    midColor: { value: new THREE.Color(0x9bc8ea) },
-    horizonColor: { value: new THREE.Color(0xefe6d5) }
+    topColor: { value: new THREE.Color(0x2d74b8) },
+    midColor: { value: new THREE.Color(0x95c5e8) },
+    horizonColor: { value: new THREE.Color(0xf2e8d6) }
   },
   vertexShader: `varying vec3 vWorld; void main(){ vec4 wp = modelMatrix * vec4(position,1.0); vWorld = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
   fragmentShader: `uniform vec3 topColor, midColor, horizonColor; varying vec3 vWorld;
@@ -111,75 +134,94 @@ const skyMat = new THREE.ShaderMaterial({
       vec3 col = h < 0.16 ? mix(horizonColor, midColor, smoothstep(0.0, 0.16, h)) : mix(midColor, topColor, smoothstep(0.16, 0.68, h));
       gl_FragColor = vec4(col, 1.0); }`
 });
-const skyDome = new THREE.Mesh(new THREE.SphereGeometry(2200, 32, 16), skyMat);
+const skyDome = new THREE.Mesh(new THREE.SphereGeometry(2600, 32, 16), skyMat);
 scene.add(skyDome);
 
-const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.4, 5200);
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envScene = new THREE.Scene();
+envScene.add(new THREE.Mesh(new THREE.SphereGeometry(20, 16, 12), skyMat));
+scene.environment = pmrem.fromScene(envScene).texture;
+pmrem.dispose();
+
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.35, 5600);
 window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
 });
 
-// Warm sunlit Assam lighting with soft shadows
-scene.add(new THREE.HemisphereLight(0xdff2ff, 0x4d7c3f, 1.25));
-const sun = new THREE.DirectionalLight(0xfff1d6, 2.3);
-sun.position.set(160, 240, 130);
+// Warm sunlit Assam lighting with crisp soft shadows
+scene.add(new THREE.HemisphereLight(0xdff2ff, 0x5c7244, 1.2));
+const sun = new THREE.DirectionalLight(0xfff1d6, 2.35);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.camera.near = 20; sun.shadow.camera.far = 900;
-const sc = 180;
+const sc = 175;
 sun.shadow.camera.left = -sc; sun.shadow.camera.right = sc; sun.shadow.camera.top = sc; sun.shadow.camera.bottom = -sc;
 scene.add(sun, sun.target);
 
-// Natural organic Assam grass/paddy ground texture (no harsh grid lines!)
+// Natural organic Assam ground texture
 function makeOrganicGroundTex() {
   const c = document.createElement('canvas'); c.width = 512; c.height = 512;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#4e7738'; ctx.fillRect(0, 0, 512, 512);
+  ctx.fillStyle = '#4e7539'; ctx.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 4200; i++) {
     const x = Math.random() * 512, y = Math.random() * 512;
     const r = 4 + Math.random() * 16;
-    const g = 104 + Math.floor(Math.random() * 34);
-    ctx.fillStyle = `rgba(${68 + Math.floor(Math.random()*28)}, ${g}, ${42 + Math.floor(Math.random()*18)}, 0.35)`;
+    const g = 102 + Math.floor(Math.random() * 34);
+    ctx.fillStyle = `rgba(${68 + Math.floor(Math.random()*28)}, ${g}, ${42 + Math.floor(Math.random()*18)}, 0.34)`;
     ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
   }
   const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(90, 90); t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(95, 95); t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
 
-// Real-photo road textures: tan-grey interlocking brick pavers (SH 43) & dusty grey asphalt (Badati Ghat Rd)
-const texLoader = new THREE.TextureLoader();
-const sh43Tex = texLoader.load('./textures/brick_paver_sh43.png');
-sh43Tex.wrapS = sh43Tex.wrapT = THREE.RepeatWrapping;
-sh43Tex.colorSpace = THREE.SRGBColorSpace;
-sh43Tex.anisotropy = 4;
-const badatiTex = texLoader.load('./textures/dusty_asphalt_badati.png');
-badatiTex.wrapS = badatiTex.wrapT = THREE.RepeatWrapping;
-badatiTex.colorSpace = THREE.SRGBColorSpace;
-badatiTex.anisotropy = 4;
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(8500, 8500),
+  new THREE.MeshStandardMaterial({ map: makeOrganicGroundTex(), roughness: 0.96, metalness: 0.0 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
 
-// Textured Assam shopfront facade matching real Bihpuria town colors (rolling shutters + barred windows)
+// Load multi-layer PBR road maps (albedo + tangent-space normal + roughness!)
+const texLoader = new THREE.TextureLoader();
+function loadRepTex(url, isColor = true) {
+  const t = texLoader.load(url);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 8;
+  if (isColor) t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+const roadTex = {
+  brick: loadRepTex('./textures/brick_paver_sh43.png', true),
+  brickN: loadRepTex('./textures/brick_paver_sh43_normal.png', false),
+  brickR: loadRepTex('./textures/brick_paver_sh43_rough.png', false),
+  twoLane: loadRepTex('./textures/two_lane_asphalt.png', true),
+  twoLaneN: loadRepTex('./textures/two_lane_asphalt_normal.png', false),
+  dusty: loadRepTex('./textures/dusty_asphalt_badati.png', true),
+  dustyN: loadRepTex('./textures/dusty_asphalt_badati_normal.png', false),
+  bylane: loadRepTex('./textures/by_lane_concrete.png', true),
+  bylaneN: loadRepTex('./textures/by_lane_concrete_normal.png', false),
+};
+
+// Shopfront facade texture with barred windows & corrugated rolling shutters
 function makeFacadeTex(baseHex, trimHex) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 256;
   const ctx = c.getContext('2d');
   ctx.fillStyle = baseHex; ctx.fillRect(0, 0, 256, 256);
-  // Subtle weathering
   for (let i = 0; i < 650; i++) {
     ctx.fillStyle = `rgba(0,0,0,${Math.random()*0.05})`;
     ctx.fillRect(Math.random()*256, Math.random()*256, 5, 5);
   }
-  // Slab band & trim
-  ctx.fillStyle = trimHex; ctx.fillRect(0, 122, 256, 12);
-  ctx.fillStyle = trimHex; ctx.fillRect(0, 0, 256, 10);
-  // Upper floor barred windows
+  ctx.fillStyle = trimHex; ctx.fillRect(0, 122, 256, 12); ctx.fillRect(0, 0, 256, 10);
   for (let x = 22; x < 230; x += 68) {
     ctx.fillStyle = '#273142'; ctx.fillRect(x, 38, 42, 46);
     ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2; ctx.strokeRect(x, 38, 42, 46);
     ctx.beginPath(); ctx.moveTo(x+21, 38); ctx.lineTo(x+21, 84); ctx.stroke();
   }
-  // Ground floor corrugated rolling shutters (rusted brown / green / grey)
   const shCols = ['#6d4434', '#1f6a4f', '#5a4d46'];
   for (let i = 0, x = 14; x < 230; x += 78, i++) {
     ctx.fillStyle = shCols[i % shCols.length]; ctx.fillRect(x, 148, 62, 108);
@@ -190,80 +232,132 @@ function makeFacadeTex(baseHex, trimHex) {
   return t;
 }
 
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(8000, 8000),
-  new THREE.MeshStandardMaterial({ map: makeOrganicGroundTex(), roughness: 0.96 })
-);
-ground.rotation.x = -Math.PI / 2;
-ground.receiveShadow = true;
-scene.add(ground);
-
 const mapData = await (await fetch('./bihpuria_map_data.json')).json();
 
-// Build ALL 150 real OSM roads & 143 by-lanes with photo-matched brick pavers (SH 43) & dusty asphalt (Badati)
-const aspPrimary = sh43Tex;
-const aspRes = badatiTex;
-const curbMat = new THREE.MeshStandardMaterial({ color: 0xb9aa96, roughness: 0.90 });
-const poleMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.65, metalness: 0.4 });
-const lampGlow = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+// Clock Tower Chowk paved fork apron (smoothly connects SH 43 right fork & Badati Ghat Rd left fork!)
+const apronTex = roadTex.brick.clone(); apronTex.needsUpdate = true; apronTex.repeat.set(6, 6);
+const forkApron = new THREE.Mesh(
+  new THREE.CircleGeometry(28, 36),
+  new THREE.MeshStandardMaterial({ map: apronTex, normalMap: roadTex.brickN, normalScale: new THREE.Vector2(0.85, 0.85), roughness: 0.86 })
+);
+forkApron.rotation.x = -Math.PI / 2;
+forkApron.position.set(-1.5, 0.145, 16);
+forkApron.receiveShadow = true;
+scene.add(forkApron);
 
+// Directional green highway fork signboard at Clock Tower Chowk
+const forkSignMat = new THREE.MeshStandardMaterial({ map: loadRepTex('./textures/clock_fork_sign.png', true), roughness: 0.35 });
+forkSignMat.map.wrapS = forkSignMat.map.wrapT = THREE.ClampToEdgeWrapping;
+const poleMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.6, metalness: 0.45 });
+const wireMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.72 });
+const curbMat = new THREE.MeshStandardMaterial({ color: 0xb9aa96, roughness: 0.90 });
+const lampGlow = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+const awningMats = [0x1d4ed8, 0x991b1b, 0x581c87, 0x065f46, 0xb45309].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.78 }));
+
+const gantry = new THREE.Group();
+const gBoard = new THREE.Mesh(new THREE.BoxGeometry(7.6, 2.1, 0.16), forkSignMat);
+gBoard.position.set(0, 4.4, 0.16);
+const gPoleL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 5.2, 8), poleMat);
+gPoleL.position.set(-2.9, 2.6, 0);
+const gPoleR = gPoleL.clone(); gPoleR.position.x = 2.9;
+gantry.add(gBoard, gPoleL, gPoleR);
+gantry.position.set(7.5, 0, 10.0);
+gantry.rotation.y = -0.18;
+scene.add(gantry);
+
+// Build ALL 150 real OSM roads & 143 residential by-lanes with PBR normal/roughness layers + poles/wires + sidewalks
 const trafficPaths = [];
 const roadPtsCheck = [];
+const roadSegsMeta = [];
+let prevPole = null;
+
 for (const r of mapData.roads) {
   const isMain = r.hw === 'primary' || r.hw === 'trunk';
   const isTert = r.hw === 'secondary' || r.hw === 'tertiary';
-  const yOff = isMain ? 0.08 : (isTert ? 0.06 : 0.045);
+  const yOff = isMain ? 0.16 : (isTert ? 0.13 : 0.10);
+
   for (let i = 0; i < r.pts.length - 1; i++) {
     const p1 = r.pts[i], p2 = r.pts[i+1];
     const dx = p2[0] - p1[0], dz = p2[1] - p1[1];
     const len = Math.hypot(dx, dz);
     if (len < 0.8) continue;
-    const tClone = (isMain ? aspPrimary : aspRes).clone();
-    tClone.needsUpdate = true;
-    tClone.repeat.set(Math.max(1, r.w / 6), Math.max(1, len / 8));
-    const mesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(r.w, len + 0.8),
-      new THREE.MeshStandardMaterial({ map: tClone, roughness: 0.88 })
-    );
+    const mx = (p1[0]+p2[0])*0.5, mz = (p1[1]+p2[1])*0.5;
+    const distTown = Math.hypot(mx, mz);
+
+    let mapTex, normTex, roughTex = null, rW = r.w, surfName = 'Residential By-Lane', ns = 0.9;
+    if (isMain) {
+      if (distTown <= 900) {
+        mapTex = roadTex.brick; normTex = roadTex.brickN; roughTex = roadTex.brickR;
+        rW = Math.max(r.w, 8.6); surfName = 'SH 43 • Block Brick Pavers'; ns = 1.25;
+      } else {
+        mapTex = roadTex.twoLane; normTex = roadTex.twoLaneN;
+        rW = Math.max(r.w, 8.0); surfName = 'SH 43 • Two-Lane Highway'; ns = 0.75;
+      }
+    } else if (isTert) {
+      mapTex = roadTex.dusty; normTex = roadTex.dustyN;
+      rW = Math.max(r.w, 6.2); surfName = 'Badati Ghat / Town Rd • Dusty Asphalt'; ns = 0.85;
+    } else {
+      mapTex = roadTex.bylane; normTex = roadTex.bylaneN;
+      rW = Math.max(r.w, 3.6); surfName = 'Residential By-Lane • Concrete'; ns = 0.95;
+    }
+
+    const tc = mapTex.clone(); tc.needsUpdate = true; tc.repeat.set(isMain && distTown > 900 ? 1 : Math.max(1, rW / 5.5), Math.max(1, len / 7));
+    const nc = normTex.clone(); nc.needsUpdate = true; nc.repeat.copy(tc.repeat);
+    const matOpts = { map: tc, normalMap: nc, normalScale: new THREE.Vector2(ns, ns), roughness: roughTex ? 1.0 : 0.88 };
+    if (roughTex) { const rc = roughTex.clone(); rc.needsUpdate = true; rc.repeat.copy(tc.repeat); matOpts.roughnessMap = rc; }
+
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(rW, len + 0.9), new THREE.MeshStandardMaterial(matOpts));
     mesh.rotation.x = -Math.PI / 2;
     mesh.rotation.z = -Math.atan2(dx, dz);
-    mesh.position.set((p1[0]+p2[0])/2, yOff, (p1[1]+p2[1])/2);
+    mesh.position.set(mx, yOff, mz);
     mesh.receiveShadow = true;
     scene.add(mesh);
-    roadPtsCheck.push([(p1[0]+p2[0])/2, (p1[1]+p2[1])/2]);
 
-    // Add curbs & occasional streetlamps on main roads
-    if ((isMain || isTert) && len > 18) {
+    roadPtsCheck.push([mx, mz]);
+    roadSegsMeta.push({ mx, mz, surfName });
+
+    // Concrete curbs, sidewalks, streetlamps & overhead power lines on SH 43 & tertiary roads
+    if ((isMain || isTert) && len > 14) {
       const ang = Math.atan2(dx, dz);
       const px = Math.cos(ang), pz = -Math.sin(ang);
-      const lx = (p1[0]+p2[0])/2 + px * (r.w * 0.5 + 1.35);
-      const lz = (p1[1]+p2[1])/2 + pz * (r.w * 0.5 + 1.35);
-      if (i % 3 === 0) {
-        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 6.2, 6), poleMat);
-        pole.position.set(lx, 3.1, lz);
-        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), lampGlow);
-        bulb.position.set(lx, 6.2, lz);
-        scene.add(pole, bulb);
-      }
-      const shoulder = new THREE.Mesh(new THREE.BoxGeometry(r.w + 1.4, 0.04, len + 0.6), curbMat);
-      shoulder.position.set((p1[0]+p2[0])/2, yOff - 0.045, (p1[1]+p2[1])/2);
+      const shoulder = new THREE.Mesh(new THREE.BoxGeometry(rW + 2.2, 0.05, len + 0.8), curbMat);
+      shoulder.position.set(mx, yOff - 0.045, mz);
       shoulder.rotation.y = ang;
+      shoulder.receiveShadow = true;
       scene.add(shoulder);
+
+      if (isMain && i % 2 === 0) {
+        const lx = mx + px * (rW * 0.5 + 1.55);
+        const lz = mz + pz * (rW * 0.5 + 1.55);
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 6.8, 6), poleMat);
+        pole.position.set(lx, 3.4, lz);
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.08, 0.08), poleMat);
+        arm.position.set(lx - px * 0.55, 6.6, lz - pz * 0.55);
+        arm.rotation.y = ang;
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), lampGlow);
+        bulb.position.set(lx - px * 1.1, 6.5, lz - pz * 1.1);
+        scene.add(pole, arm, bulb);
+
+        // Overhead sagging wire connecting consecutive SH 43 poles
+        if (prevPole && Math.hypot(lx - prevPole.x, lz - prevPole.z) < 75) {
+          const mid = new THREE.Vector3((lx + prevPole.x)*0.5, 5.75, (lz + prevPole.z)*0.5);
+          const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(prevPole.x, 6.3, prevPole.z), mid, new THREE.Vector3(lx, 6.3, lz));
+          scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(10)), wireMat));
+        }
+        prevPole = { x: lx, z: lz };
+      }
     }
   }
   if ((isMain || isTert) && r.pts.length >= 3) trafficPaths.push(r.pts);
 }
 
-// Build ALL 298 real OSM building footprints with real-photo Bihpuria shopfront colors & tin roofs
+// Build ALL 298 real OSM building footprints with real Bihpuria colors + market awnings
 const facMats = [
-  ['#c6d4df', '#e5e7eb'], // pale blue RCC
-  ['#dfd0d2', '#d48296'], // pink-trimmed RCC
-  ['#ede09a', '#b85a3a'], // bright yellow
-  ['#b8d4c0', '#d8a2b2'], // mint green
-  ['#a8a49e', '#88847e'], // raw concrete
-  ['#e8dfd0', '#c7b8a3'], // cream plaster
+  ['#c6d4df', '#e5e7eb'], ['#dfd0d2', '#d48296'], ['#ede09a', '#b85a3a'],
+  ['#b8d4c0', '#d8a2b2'], ['#a8a49e', '#88847e'], ['#e8dfd0', '#c7b8a3'],
 ].map(([b, tr]) => new THREE.MeshStandardMaterial({ map: makeFacadeTex(b, tr), roughness: 0.84 }));
 const roofMat = new THREE.MeshStandardMaterial({ color: 0x6c483c, roughness: 0.60, metalness: 0.25 });
+
 for (let i = 0; i < mapData.buildings.length; i++) {
   const b = mapData.buildings[i];
   if (mapData.landmarks.some(lm => Math.hypot(lm.x - b.x, lm.z - b.z) < 22)) continue;
@@ -274,9 +368,16 @@ for (let i = 0; i < mapData.buildings.length; i++) {
   const roof = new THREE.Mesh(new THREE.BoxGeometry(b.w + 0.6, 0.4, b.d + 0.6), roofMat);
   roof.position.set(b.x, b.h + 0.2, b.z);
   scene.add(roof);
+  // Colorful tarpaulin shop awning on town-core buildings (matching Street View photos!)
+  if (Math.hypot(b.x, b.z) < 620 && i % 2 === 0) {
+    const awn = new THREE.Mesh(new THREE.BoxGeometry(b.w * 0.9, 0.14, 1.8), awningMats[i % awningMats.length]);
+    awn.position.set(b.x, 3.25, b.z + b.d * 0.5 + 0.85);
+    awn.rotation.x = 0.22;
+    scene.add(awn);
+  }
 }
 
-// Load ALL 9 Blender-sculpted PBR .glb Hero Landmarks at real GPS positions
+// Load ALL 10 Blender-sculpted PBR .glb Hero Landmarks
 const loader = new GLTFLoader();
 for (const lm of mapData.landmarks) {
   loader.load(`./models/${lm.glb}`, gltf => {
@@ -288,51 +389,69 @@ for (const lm of mapData.landmarks) {
   });
 }
 
-// Load Blender-sculpted Assam Shade Trees & scatter safely away from roads
+// Scatter Assam Shade Trees cleanly outside road edges
 loader.load('./models/assam_tree.glb', gltf => {
   const baseTree = gltf.scene;
-  for (let i = 0; i < 110; i++) {
-    const ang = (i * 2.39996);
-    const rad = 35 + Math.sqrt(i) * 48;
-    const tx = Math.cos(ang) * rad;
-    const tz = Math.sin(ang) * rad;
-    if (roadPtsCheck.some(rp => Math.hypot(rp[0] - tx, rp[1] - tz) < 12)) continue;
-    if (mapData.landmarks.some(lm => Math.hypot(lm.x - tx, lm.z - tz) < 18)) continue;
+  for (let i = 0; i < 120; i++) {
+    const ang = i * 2.39996;
+    const rad = 36 + Math.sqrt(i) * 46;
+    const tx = Math.cos(ang) * rad, tz = Math.sin(ang) * rad;
+    if (roadPtsCheck.some(rp => Math.hypot(rp[0] - tx, rp[1] - tz) < 13)) continue;
+    if (mapData.landmarks.some(lm => Math.hypot(lm.x - tx, lm.z - tz) < 20)) continue;
     const clone = baseTree.clone();
-    const s = 0.8 + (i % 4) * 0.22;
-    clone.scale.setScalar(s);
+    clone.scale.setScalar(0.85 + (i % 4) * 0.2);
     clone.rotation.y = i * 1.1;
     clone.position.set(tx, 0, tz);
     scene.add(clone);
   }
 });
 
-// Spawn at Clock Tower Chowk on SH 43 looking right at Clock Tower & PNB Building!
+// Player Car + Strada-style Clearcoat Body, Suspension Tilt Pivot & Brake Lights!
 const carGroup = new THREE.Group();
+const carBodyPivot = new THREE.Group();
+carGroup.add(carBodyPivot);
 const startLm = mapData.landmarks.find(l => l.id === 'clock_tower') || { x: 0, z: 0 };
-carGroup.position.set(startLm.x - 4, 0.08, startLm.z + 24);
-let carYaw = -0.18, carSpeed = 0, steerVis = 0;
+carGroup.position.set(startLm.x - 4, 0.16, startLm.z + 27);
 scene.add(carGroup);
+
+// Dynamic rear brake glow strips
+const brakeMat = new THREE.MeshBasicMaterial({ color: 0x7f1d1d });
+const brakeBarL = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.12, 0.06), brakeMat);
+brakeBarL.position.set(-0.62, 0.72, 2.18);
+const brakeBarR = brakeBarL.clone(); brakeBarR.position.x = 0.62;
+carBodyPivot.add(brakeBarL, brakeBarR);
+
 loader.load('./models/player_car.glb', gltf => {
   const m = gltf.scene;
   m.rotation.y = Math.PI;
-  m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  carGroup.add(m);
+  m.traverse(o => {
+    if (o.isMesh) {
+      o.castShadow = true; o.receiveShadow = true;
+      if (o.material && o.material.isMeshStandardMaterial) { o.material.envMapIntensity = 1.25; }
+    }
+  });
+  carBodyPivot.add(m);
 });
 
-// AI Indian E-Rickshaws (real Blender sculpted erickshaw.glb!)
+// AI Moving & Parked Blue/Red E-Rickshaws
 const aiVehicles = [];
 loader.load('./models/erickshaw.glb', gltf => {
   const erBase = gltf.scene;
-  for (let i = 0; i < Math.min(16, trafficPaths.length * 3); i++) {
+  for (let i = 0; i < Math.min(20, trafficPaths.length * 4); i++) {
     const path = trafficPaths[i % trafficPaths.length];
     const m = erBase.clone();
     scene.add(m);
-    aiVehicles.push({ mesh: m, path, seg: i % (path.length - 1), t: Math.random(), spd: 0.008 + Math.random() * 0.007 });
+    aiVehicles.push({ mesh: m, path, seg: i % (path.length - 1), t: Math.random(), spd: 0.006 + Math.random() * 0.006 });
+  }
+  // Parked iconic blue e-rickshaws near Clock Tower & Badati Rd
+  for (const [px, pz, py] of [[10, 12, -0.3], [-14, 18, 0.6], [-22, -4, 1.4]]) {
+    const pk = erBase.clone();
+    pk.position.set(px, 0.08, pz); pk.rotation.y = py;
+    scene.add(pk);
   }
 });
 
-// Quick Teleport Bar (snaps car & camera cleanly facing the landmark's front facade!)
+// Quick Teleport Bar (snaps car + camera cleanly facing landmark front!)
 const tpBar = document.getElementById('tpBar');
 for (const lm of mapData.landmarks) {
   const b = document.createElement('button');
@@ -340,27 +459,47 @@ for (const lm of mapData.landmarks) {
   b.textContent = lm.label.replace(' Bihpuria', '');
   b.onclick = () => {
     const fy = (lm.rot || 0) + Math.PI;
-    // Front face of Blender building (-Y) exports to +Z in glTF, rotated by fy
     const nx = Math.sin(fy), nz = Math.cos(fy);
-    const dist = lm.id === 'clock_tower' ? 22 : 24;
+    const dist = lm.id === 'clock_tower' ? 27 : 24;
     carGroup.position.set(lm.x + nx * dist, 0.08, lm.z + nz * dist);
-    carYaw = fy;
-    carSpeed = 0;
-    camera.position.set(
-      carGroup.position.x + Math.sin(carYaw) * 8.6,
-      carGroup.position.y + 4.0,
-      carGroup.position.z + Math.cos(carYaw) * 8.6
-    );
+    carYaw = fy; fwdVel = 0; latVel = 0; suspPitch = 0; suspRoll = 0;
+    camera.position.set(carGroup.position.x + Math.sin(carYaw) * 9.0, 4.1, carGroup.position.z + Math.cos(carYaw) * 9.0);
     camera.lookAt(lm.x, 3.2, lm.z);
   };
   tpBar.appendChild(b);
 }
 
+// --- Web Audio Synthesized Engine Hum (unlocked on user interaction) ---
+let audioCtx = null, engineOsc = null, engineGain = null, audioOn = false;
+const audioBtn = document.getElementById('audioBtn');
+function initAudio() {
+  if (audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  engineOsc = audioCtx.createOscillator();
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'lowpass'; filter.frequency.value = 340;
+  engineGain = audioCtx.createGain(); engineGain.gain.value = 0.0;
+  engineOsc.type = 'sawtooth'; engineOsc.frequency.value = 65;
+  engineOsc.connect(filter); filter.connect(engineGain); engineGain.connect(audioCtx.destination);
+  engineOsc.start();
+  audioOn = true;
+  audioBtn.textContent = 'Engine Audio: ON';
+}
+audioBtn.onclick = () => {
+  if (!audioCtx) { initAudio(); return; }
+  audioOn = !audioOn;
+  audioBtn.textContent = `Engine Audio: ${audioOn ? 'ON' : 'OFF'}`;
+};
+
 // Controls
 const keys = {};
 window.addEventListener('keydown', e => {
+  if (!audioCtx && ['KeyW','ArrowUp','KeyA','KeyD'].includes(e.code)) { /* leave opt-in via button */ }
   keys[e.code] = true;
-  if (e.code === 'KeyR') { carGroup.position.set(startLm.x - 4, 0.08, startLm.z + 24); carSpeed = 0; carYaw = -0.18; }
+  if (e.code === 'KeyR') {
+    carGroup.position.set(startLm.x - 4, 0.08, startLm.z + 27);
+    carYaw = -0.14; fwdVel = 0; latVel = 0; suspPitch = 0; suspRoll = 0;
+  }
 });
 window.addEventListener('keyup', e => keys[e.code] = false);
 const touch = { l: false, r: false, f: false, b: false };
@@ -373,63 +512,117 @@ for (const [id, k] of [['bL','l'],['bR','r'],['bF','f'],['bB','b']]) {
 // Minimap renderer
 const mm = document.getElementById('minimap').getContext('2d');
 function drawMinimap() {
-  mm.clearRect(0, 0, 160, 160);
-  const scale = 0.08;
-  const tx = x => 80 + (x - carGroup.position.x) * scale;
-  const tz = z => 80 + (z - carGroup.position.z) * scale;
-  mm.lineWidth = 1.5;
+  mm.clearRect(0, 0, 168, 168);
+  const scale = 0.085;
+  const tx = x => 84 + (x - carGroup.position.x) * scale;
+  const tz = z => 84 + (z - carGroup.position.z) * scale;
+  mm.lineWidth = 1.6;
   for (const r of mapData.roads) {
-    mm.strokeStyle = r.hw === 'primary' ? '#38bdf8' : (r.hw === 'tertiary' ? '#94a3b8' : '#475569');
+    mm.strokeStyle = r.hw === 'primary' ? '#f59e0b' : (r.hw === 'tertiary' ? '#cbd5e1' : '#475569');
     mm.beginPath();
     r.pts.forEach((p, i) => { i === 0 ? mm.moveTo(tx(p[0]), tz(p[1])) : mm.lineTo(tx(p[0]), tz(p[1])); });
     mm.stroke();
   }
   for (const lm of mapData.landmarks) {
-    mm.fillStyle = '#fbbf24';
-    mm.beginPath(); mm.arc(tx(lm.x), tz(lm.z), 3.2, 0, Math.PI * 2); mm.fill();
+    mm.fillStyle = '#38bdf8';
+    mm.beginPath(); mm.arc(tx(lm.x), tz(lm.z), 3.1, 0, Math.PI * 2); mm.fill();
   }
+  mm.save();
+  mm.translate(84, 84);
+  mm.rotate(-carYaw);
   mm.fillStyle = '#34d399';
-  mm.beginPath(); mm.arc(80, 80, 4.5, 0, Math.PI * 2); mm.fill();
+  mm.beginPath(); mm.moveTo(0, -6); mm.lineTo(-4.5, 5); mm.lineTo(4.5, 5); mm.closePath(); mm.fill();
+  mm.restore();
 }
+
+// --- Strada-Style Bicycle/Drift Physics State ---
+let carYaw = -0.14, fwdVel = 0, latVel = 0, steerAng = 0;
+let suspPitch = 0, suspRoll = 0, lastDt = performance.now();
+const gearSpeeds = [0, 26, 52, 82, 114, 155];
 
 document.getElementById('loading').style.display = 'none';
 
-function animate() {
+function animate(now) {
   requestAnimationFrame(animate);
-  const fwd = keys['KeyW'] || keys['ArrowUp'] || touch.f;
-  const bck = keys['KeyS'] || keys['ArrowDown'] || touch.b;
-  const lft = keys['KeyA'] || keys['ArrowLeft'] || touch.l;
-  const rgt = keys['KeyD'] || keys['ArrowRight'] || touch.r;
+  const dt = Math.min(0.05, Math.max(0.008, (now - lastDt) / 1000));
+  lastDt = now;
 
-  if (fwd) carSpeed += 0.025;
-  else if (bck) carSpeed -= 0.035;
-  else carSpeed *= 0.96;
-  carSpeed = Math.max(-0.4, Math.min(1.25, carSpeed));
+  const thr = (keys['KeyW'] || keys['ArrowUp'] || touch.f) ? 1 : 0;
+  const brk = (keys['KeyS'] || keys['ArrowDown'] || touch.b) ? 1 : 0;
+  const lft = (keys['KeyA'] || keys['ArrowLeft'] || touch.l) ? 1 : 0;
+  const rgt = (keys['KeyD'] || keys['ArrowRight'] || touch.r) ? 1 : 0;
+  const hand = keys['Space'] ? 1 : 0;
 
-  let targetRoll = 0;
-  if (Math.abs(carSpeed) > 0.02) {
-    const sd = carSpeed >= 0 ? 1 : -1;
-    if (lft) { carYaw += 0.036 * sd; targetRoll = 0.04; }
-    if (rgt) { carYaw -= 0.036 * sd; targetRoll = -0.04; }
-  }
-  steerVis += (targetRoll - steerVis) * 0.14;
-  carGroup.rotation.set(0, carYaw, steerVis);
-  carGroup.position.x -= Math.sin(carYaw) * carSpeed;
-  carGroup.position.z -= Math.cos(carYaw) * carSpeed;
+  // Longitudinal engine thrust, drag & braking (m/s)
+  const accel = thr ? 16.5 * Math.max(0.45, 1.0 - Math.abs(fwdVel) / 48) : 0;
+  const brakeF = brk ? (fwdVel > 1.0 ? -24.0 : -11.5) : 0;
+  const drag = -fwdVel * (0.42 + (hand ? 2.4 : 0));
+  fwdVel += (accel + brakeF + drag) * dt;
+  if (!thr && !brk && Math.abs(fwdVel) < 0.18) fwdVel = 0;
+  fwdVel = Math.max(-13, Math.min(43, fwdVel));
+
+  // Steering + lateral slip / handbrake drift
+  const targetSteer = (lft - rgt) * (hand ? 1.25 : 0.92);
+  steerAng += (targetSteer - steerAng) * Math.min(1, dt * 8.5);
+  const speedNorm = Math.min(1, Math.abs(fwdVel) / 10.0);
+  const yawRate = steerAng * speedNorm * (fwdVel >= 0 ? 1 : -1) * (hand ? 2.35 : 1.78);
+  carYaw += yawRate * dt;
+
+  // Transfer portion of forward momentum into lateral slip during cornering/drift
+  latVel += -yawRate * fwdVel * (hand ? 0.58 : 0.24) * dt;
+  latVel *= Math.exp(-(hand ? 2.4 : 6.2) * dt);
+
+  // Move car in world coordinates (forward is -Z rotated by carYaw)
+  const fx = -Math.sin(carYaw), fz = -Math.cos(carYaw);
+  const rx = Math.cos(carYaw), rz = -Math.sin(carYaw);
+  carGroup.position.x += (fx * fwdVel + rx * latVel) * dt;
+  carGroup.position.z += (fz * fwdVel + rz * latVel) * dt;
+
+  // Suspension pitch (squat/dive) & cornering roll
+  const targetPitch = (thr ? -0.026 : 0) + (brk && fwdVel > 1 ? 0.042 : 0);
+  const targetRoll = -steerAng * Math.min(1, Math.abs(fwdVel) / 16) * (hand ? 0.075 : 0.052);
+  suspPitch += (targetPitch - suspPitch) * Math.min(1, dt * 10);
+  suspRoll += (targetRoll - suspRoll) * Math.min(1, dt * 10);
+  carGroup.rotation.y = carYaw;
+  carBodyPivot.rotation.set(suspPitch, 0, suspRoll);
+
+  // Dynamic glowing brake lights
+  brakeMat.color.setHex(brk || hand ? 0xff2222 : 0x6b1414);
+
+  // Keep skyDome & sun shadow frustum centered on player car
   skyDome.position.copy(carGroup.position);
-
-  // Keep sun shadow frustum centered on player car
-  sun.position.set(carGroup.position.x + 120, 180, carGroup.position.z + 90);
+  sun.position.set(carGroup.position.x + 120, 185, carGroup.position.z + 90);
   sun.target.position.copy(carGroup.position);
 
+  // Dynamic speed-sensitive chase camera
+  const kmh = Math.abs(fwdVel) * 3.6;
+  const targetFov = 59 + Math.min(14, kmh * 0.12);
+  camera.fov += (targetFov - camera.fov) * 0.08;
+  camera.updateProjectionMatrix();
+
+  const camDist = 8.4 + Math.min(2.6, kmh * 0.022);
   const camTarget = new THREE.Vector3(
-    carGroup.position.x + Math.sin(carYaw) * 8.6,
-    carGroup.position.y + 3.6,
-    carGroup.position.z + Math.cos(carYaw) * 8.6
+    carGroup.position.x + Math.sin(carYaw) * camDist,
+    carGroup.position.y + 3.7 + Math.min(0.6, kmh * 0.005),
+    carGroup.position.z + Math.cos(carYaw) * camDist
   );
   camera.position.lerp(camTarget, 0.16);
-  camera.lookAt(carGroup.position.x - Math.sin(carYaw) * 8, carGroup.position.y + 1.2, carGroup.position.z - Math.cos(carYaw) * 8);
+  camera.lookAt(carGroup.position.x - Math.sin(carYaw) * 9, carGroup.position.y + 1.35, carGroup.position.z - Math.cos(carYaw) * 9);
 
+  // Gear, RPM & Web Audio engine tone
+  let gear = 1;
+  for (let g = 1; g <= 5; g++) if (kmh >= gearSpeeds[g-1]) gear = g;
+  const gMin = gearSpeeds[gear-1], gMax = gearSpeeds[gear] || 160;
+  const rpmPct = Math.min(1, Math.max(0.14, 0.18 + ((kmh - gMin) / Math.max(10, gMax - gMin)) * 0.80));
+  document.getElementById('spdNum').textContent = Math.round(kmh);
+  document.getElementById('gearBox').textContent = fwdVel < -0.5 ? 'R' : `G${gear}`;
+  document.getElementById('rpmBar').style.width = `${Math.round(rpmPct * 100)}%`;
+  if (audioCtx && engineOsc && engineGain) {
+    engineOsc.frequency.setTargetAtTime(58 + rpmPct * 145 + kmh * 0.4, audioCtx.currentTime, 0.05);
+    engineGain.gain.setTargetAtTime(audioOn ? (0.04 + rpmPct * 0.05) : 0, audioCtx.currentTime, 0.06);
+  }
+
+  // Update AI E-Rickshaws
   for (const v of aiVehicles) {
     v.t += v.spd;
     if (v.t >= 1) { v.t = 0; v.seg = (v.seg + 1) % (v.path.length - 1); }
@@ -438,17 +631,26 @@ function animate() {
     v.mesh.rotation.y = Math.atan2(p2[0]-p1[0], p2[1]-p1[1]);
   }
 
+  // Nearest landmark + live road surface badge
   let near = mapData.landmarks[0], nd = Infinity;
   for (const lm of mapData.landmarks) {
     const d = Math.hypot(lm.x - carGroup.position.x, lm.z - carGroup.position.z);
     if (d < nd) { nd = d; near = lm; }
   }
-  document.getElementById('nearLabel').textContent = `Near: ${near.label} (${Math.round(nd)}m) • 150 Roads & By-Lanes`;
-  document.getElementById('spdNum').textContent = Math.round(Math.abs(carSpeed) * 95);
+  document.getElementById('nearLabel').textContent = `Near: ${near.label} (${Math.round(nd)}m) • 150 Real Roads & By-Lanes`;
+
+  let bestSeg = null, bd = 26;
+  for (let i = 0; i < roadSegsMeta.length; i += 2) {
+    const s = roadSegsMeta[i];
+    const d = Math.hypot(s.mx - carGroup.position.x, s.mz - carGroup.position.z);
+    if (d < bd) { bd = d; bestSeg = s; }
+  }
+  document.getElementById('roadBadge').textContent = bestSeg ? bestSeg.surfName : 'Off-Road • Bihpuria Plains';
+
   drawMinimap();
   renderer.render(scene, camera);
 }
-animate();
+animate(performance.now());
 </script>
 </body>
 </html>
