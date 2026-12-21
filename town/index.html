@@ -636,35 +636,102 @@ contactShadow.rotation.x=-Math.PI/2;contactShadow.position.y=.019;carGroup.add(c
 // Dynamic rear brake glow toggle stub (real taillight geometry is inside Strada's .car mesh!)
 const brakeMat = new THREE.MeshBasicMaterial({ color: 0x7f1d1d });
 
-// --- Load REAL STRADA .car Binary Sports Cars (Corsa 6S / Falco R / Strale 82)! ---
+// --- A1: Full-Resolution STRADA .car Loader (0.car / 1.car / 2.car with Lite fallback,
+//     two-byte finish material groups, outward wheel mirroring & live emissive lamps!) ---
 const STRADA_FINISH_COLORS = [
-  [0.10, 0.34, 0.62], // 0: paintRGB (Riviera blue default!)
+  [0.10, 0.34, 0.62], // 0: paintRGB (per-car clearcoat)
   [0.03, 0.04, 0.05], // 1: dark trim
-  [0.03, 0.04, 0.04], // 2: matte plastic
-  [0.02, 0.02, 0.03], // 3: tire rubber
-  [0.38, 0.40, 0.43], // 4: brushed metal
-  [0.62, 0.63, 0.64], // 5: chrome/silver
-  [0.07, 0.07, 0.08], // 6: interior
-  [0.45, 0.01, 0.02], // 7: taillight lens
-  [0.68, 0.02, 0.04], // 8: brake light
-  [0.68, 0.02, 0.04], // 9: brake strip
-  [0.70, 0.80, 0.92], // 10: glass
-  [0.91, 0.89, 0.81], // 11: headlamp
+  [0.035, 0.038, 0.042], // 2: matte plastic
+  [0.022, 0.023, 0.026], // 3: tire rubber
+  [0.42, 0.44, 0.47], // 4: brushed metal
+  [0.72, 0.74, 0.76], // 5: chrome/silver
+  [0.072, 0.071, 0.074], // 6: interior
+  [0.48, 0.015, 0.025], // 7: taillight lens
+  [0.72, 0.025, 0.038], // 8: brake light
+  [0.72, 0.025, 0.038], // 9: brake strip
+  [0.62, 0.74, 0.86], // 10: glass
+  [0.95, 0.93, 0.86], // 11: headlamp
   [0.02, 0.20, 0.54], // 12: badge blue
   [0.95, 0.63, 0.04], // 13: indicator amber
-  [0.05, 0.06, 0.06], // 14: grill
-  [0.14, 0.15, 0.17], // 15: rim
+  [0.053, 0.056, 0.064], // 14: grill
+  [0.58, 0.61, 0.65], // 15: forged alloy rim
+  [0.78, 0.14, 0.04], // 16: brake caliper
+  [0.23, 0.22, 0.21], // 17: brake rotor
+  [0.092, 0.091, 0.088], // 18: wheel well liner
+  [0.018, 0.021, 0.023], // 19: black seal
+  [0.39, 0.357, 0.293], // 20: bronze/brass accent
 ];
+// Material bucket mapping (keeps exact visual separation instead of one glossy material!)
+const matBucket = m => {
+  if (m === 0) return 0;                        // 0: Clearcoat Body Paint
+  if (m === 10) return 1;                       // 1: Reflective Tinted Glass
+  if (m === 7 || m === 8 || m === 9) return 2;  // 2: Emissive Brake / Tail Lamps
+  if (m === 11) return 3;                       // 3: Emissive Headlamps
+  if (m === 13) return 4;                       // 4: Indicator / Reverse Amber
+  if (m === 4 || m === 5 || m === 15 || m === 17 || m === 20) return 5; // 5: Alloy / Chrome / Rotors
+  if (m === 16) return 6;                       // 6: Painted Brake Calipers
+  return 7;                                     // 7: Matte Rubber / Trim / Plastic / Interior
+};
+
 const STRADA_LINEUP = [
-  { file: '0-lite.car', name: 'Corsa 6S (Strada)', paint: [0.09, 0.33, 0.62] },
-  { file: '1-lite.car', name: 'Falco R (Strada)',  paint: [0.72, 0.11, 0.05] },
-  { file: '2-lite.car', name: 'Strale 82 (Strada)',paint: [0.06, 0.34, 0.28] },
+  { full: '0.car', lite: '0-lite.car', name: 'Corsa 6S',  paint: [0.09, 0.33, 0.62] },
+  { full: '1.car', lite: '1-lite.car', name: 'Falco R',   paint: [0.72, 0.11, 0.05] },
+  { full: '2.car', lite: '2-lite.car', name: 'Strale 82', paint: [0.06, 0.34, 0.28] },
 ];
 
-async function loadStradaCar(idx) {
+let carQuality = 'full'; // 'full' | 'lite'
+let activeRenderedQuality = 'full';
+
+function makeCarMaterials() {
+  const paint = new THREE.MeshPhysicalMaterial({
+    vertexColors: true, roughness: 0.20, metalness: 0.32,
+    clearcoat: 1.0, clearcoatRoughness: 0.06, envMapIntensity: 1.45
+  });
+  const glass = new THREE.MeshPhysicalMaterial({
+    vertexColors: true, roughness: 0.05, metalness: 0.18,
+    clearcoat: 1.0, clearcoatRoughness: 0.04, transparent: true, opacity: 0.72, envMapIntensity: 1.9
+  });
+  const brake = new THREE.MeshStandardMaterial({
+    vertexColors: true, roughness: 0.18, metalness: 0.1,
+    emissive: new THREE.Color(0xff1e10), emissiveIntensity: 0.45
+  });
+  const head = new THREE.MeshStandardMaterial({
+    vertexColors: true, roughness: 0.15, metalness: 0.1,
+    emissive: new THREE.Color(0xfff4d8), emissiveIntensity: 0.75
+  });
+  const amber = new THREE.MeshStandardMaterial({
+    vertexColors: true, roughness: 0.28, metalness: 0.1,
+    emissive: new THREE.Color(0xff9910), emissiveIntensity: 0.15
+  });
+  const metal = new THREE.MeshStandardMaterial({
+    vertexColors: true, roughness: 0.22, metalness: 0.88, envMapIntensity: 1.5
+  });
+  const caliper = new THREE.MeshStandardMaterial({
+    vertexColors: true, roughness: 0.34, metalness: 0.42
+  });
+  const matte = new THREE.MeshStandardMaterial({
+    vertexColors: true, roughness: 0.88, metalness: 0.04
+  });
+  return [paint, glass, brake, head, amber, metal, caliper, matte];
+}
+
+async function fetchCarBuffer(cfg, quality) {
+  const primary = quality === 'full' ? cfg.full : cfg.lite;
+  const fallback = quality === 'full' ? cfg.lite : cfg.full;
+  for (const [fname, usedQ] of [[primary, quality], [fallback, quality === 'full' ? 'lite' : 'full']]) {
+    for (const prefix of ['./models/', '../models/']) {
+      try {
+        const res = await fetch(prefix + fname);
+        if (res.ok) return { buf: await res.arrayBuffer(), usedQ, fname };
+      } catch {}
+    }
+  }
+  throw new Error('Missing vehicle ' + primary);
+}
+
+async function loadStradaCar(idx, quality = 'full') {
   const cfg = STRADA_LINEUP[idx];
-  let res = await fetch(`./models/${cfg.file}`);if(!res.ok)res=await fetch(`../models/${cfg.file}`);if(!res.ok)throw Error('Missing '+cfg.file);
-  const buf = await res.arrayBuffer();
+  const { buf, usedQ, fname } = await fetchCarBuffer(cfg, quality);
   if (new Uint32Array(buf, 0, 1)[0] !== 0x31525453) throw new Error('Bad STR1 header');
   const [offset, radius, frontRadius, rear, front] = new Float32Array(buf, 4, 5);
   let p = 28;
@@ -675,61 +742,110 @@ async function loadStradaCar(idx) {
     const pos = new Float32Array(n * 3);
     const norm = new Float32Array(n * 3);
     const col = new Float32Array(n * 3);
+    const buckets = new Uint8Array(n);
     for (let k = 0; k < n; k++) {
       for (let j = 0; j < 3; j++) {
-        pos[k*3+j] = v[k*8+j] / 12000;
-        norm[k*3+j] = v[k*8+j+3] / 32767;
+        pos[k * 3 + j] = v[k * 8 + j] / 12000;
+        norm[k * 3 + j] = v[k * 8 + j + 3] / 32767;
       }
-      const mId = v[k*8+6];
-      const c = mId === 0 ? cfg.paint : (STRADA_FINISH_COLORS[mId] || [0.12, 0.12, 0.13]);
-      col[k*3] = c[0]; col[k*3+1] = c[1]; col[k*3+2] = c[2];
+      // Preserve both packed finish bytes per vertex (mId = byte 0, aux = byte 1)
+      const mId = v[k * 8 + 6];
+      const aux = v[k * 8 + 7] / 255.0;
+      buckets[k] = matBucket(mId);
+      const base = mId === 0 ? cfg.paint : (STRADA_FINISH_COLORS[mId] || [0.12, 0.12, 0.13]);
+      // Subtle aux-byte metallic/ambient darkening modulation
+      const shade = mId === 15 ? (0.85 + 0.25 * aux) : (mId === 0 ? (0.94 + 0.08 * aux) : 1.0);
+      col[k * 3] = Math.min(1, base[0] * shade);
+      col[k * 3 + 1] = Math.min(1, base[1] * shade);
+      col[k * 3 + 2] = Math.min(1, base[2] * shade);
     }
+    // Sort triangles into 8 material groups for true PBR separation
+    const groupIdx = Array.from({ length: 8 }, () => []);
+    for (let t = 0; t < ic; t += 3) {
+      const a = indices[t], b = indices[t + 1], c = indices[t + 2];
+      groupIdx[buckets[a]].push(a, b, c);
+    }
+    const sorted = new Uint32Array(ic);
     const g = new THREE.BufferGeometry();
+    let cursor = 0;
+    for (let bi = 0; bi < 8; bi++) {
+      const arr = groupIdx[bi];
+      if (!arr.length) continue;
+      g.addGroup(cursor, arr.length, bi);
+      for (let q = 0; q < arr.length; q++) sorted[cursor++] = arr[q];
+    }
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(norm, 3));
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    g.setIndex(new THREE.BufferAttribute(indices, 1));
-    return g;
+    g.setIndex(new THREE.BufferAttribute(sorted, 1));
+    return { g, triCount: ic / 3 };
   }
-  const bodyGeo = readGroup();
-  const wheelGeo = readGroup();
-  const mat = new THREE.MeshPhysicalMaterial({
-    vertexColors: true, roughness: 0.24, metalness: 0.30,
-    clearcoat: 1.0, clearcoatRoughness: 0.08, envMapIntensity: 1.35
-  });
+  const bodyData = readGroup();
+  const wheelData = readGroup();
+  const mats = makeCarMaterials();
   const group = new THREE.Group();
-  const body = new THREE.Mesh(bodyGeo, mat);
-  body.userData.rest=bodyGeo.attributes.position.array.slice();body.castShadow = true; body.receiveShadow = true;
+  const body = new THREE.Mesh(bodyData.g, mats);
+  body.userData.rest = bodyData.g.attributes.position.array.slice();
+  body.castShadow = true; body.receiveShadow = true;
   group.add(body);
+
+  // Correct outward wheel mirroring matching strada/src/motor.js:
+  // Detailed rim face points toward local +X.
+  // Signed scale = (s, r/radius, s*r/radius) where s = -1 LEFT, +1 RIGHT.
+  // Determinant is +1 so CCW winding & outward normals stay intact with NO rotation.y=PI double-flip!
   const wheelMeshes = [];
-  for (const [wx, wy, wz, flip] of [
-    [-offset, frontRadius, front, false], [offset, frontRadius, front, true],
-    [-offset, radius, rear, false], [offset, radius, rear, true]
+  for (const [wx, wy, wz, s, rr] of [
+    [-offset, frontRadius, front, -1, frontRadius], // 0: Front-Left
+    [ offset, frontRadius, front,  1, frontRadius], // 1: Front-Right
+    [-offset, radius,      rear,  -1, radius],      // 2: Rear-Left
+    [ offset, radius,      rear,   1, radius],      // 3: Rear-Right
   ]) {
-    const w = new THREE.Mesh(wheelGeo, mat);
+    const w = new THREE.Mesh(wheelData.g, mats);
+    const scR = rr / radius;
     w.position.set(wx, wy, wz);
-    if(wz===front)w.scale.set(1,frontRadius/radius,frontRadius/radius)
-    w.userData.mount=w.position.clone()
-    w.rotation.order='YXZ'
-    if (flip) w.rotation.y = Math.PI;
+    w.scale.set(s, scR, s * scR);
+    w.userData.mount = w.position.clone();
+    w.userData.side = s;
+    w.userData.axle = wz === front ? 'front' : 'rear';
+    w.rotation.order = 'YXZ';
     w.castShadow = true;
     group.add(w);
     wheelMeshes.push(w);
   }
-  return { group, wheelMeshes, name: cfg.name };
+  return {
+    group, wheelMeshes, mats,
+    geos: [bodyData.g, wheelData.g],
+    brakeMat: mats[2], headMat: mats[3], amberMat: mats[4],
+    name: cfg.name, usedQ, fname,
+    stats: `body ${Math.round(bodyData.triCount)}t / wheel ${Math.round(wheelData.triCount)}t`
+  };
 }
 
-let activeCarIdx = 0, stradaWheels = [], stradaMesh = null;
+let activeCarIdx = 0, stradaWheels = [], stradaMesh = null, activeCarRes = null;
+function disposeCar(res) {
+  if (!res) return;
+  res.geos?.forEach(g => g.dispose());
+  res.mats?.forEach(m => m.dispose());
+}
 async function swapStradaCar(idx) {
   try {
-    const loaded = await loadStradaCar(idx);
-    if(idx!==activeCarIdx)return; if (stradaMesh) carBodyPivot.remove(stradaMesh);
+    const loaded = await loadStradaCar(idx, carQuality);
+    if (idx !== activeCarIdx) { disposeCar(loaded); return; }
+    if (stradaMesh) carBodyPivot.remove(stradaMesh);
+    disposeCar(activeCarRes);
+    activeCarRes = loaded;
     stradaMesh = loaded.group;
     stradaWheels = loaded.wheelMeshes;
+    activeRenderedQuality = loaded.usedQ;
     carBodyPivot.add(stradaMesh);
-    document.getElementById('carBtn').textContent = `Car: ${loaded.name}`;
+    document.getElementById('carBtn').textContent = `Car: ${loaded.name} (${loaded.usedQ.toUpperCase()})`;
+    if (typeof window !== 'undefined' && window.__k10View) window.__k10View.reset();
+    console.info(`Loaded ${loaded.fname} (${loaded.usedQ}): ${loaded.stats}`);
   } catch (e) {
-    console.warn('Strada .car fallback:', e);if(!stradaMesh)loader.load('./models/player_car.glb',g=>{if(!stradaMesh){stradaMesh=g.scene;stradaMesh.rotation.y=Math.PI;carBodyPivot.add(stradaMesh)}});
+    console.warn('Strada .car fallback:', e);
+    if (!stradaMesh) loader.load('./models/player_car.glb', g => {
+      if (!stradaMesh) { stradaMesh = g.scene; stradaMesh.rotation.y = Math.PI; carBodyPivot.add(stradaMesh); }
+    });
   }
 }
 await swapStradaCar(0);
@@ -737,6 +853,16 @@ document.getElementById('carBtn').onclick = () => {
   activeCarIdx = (activeCarIdx + 1) % STRADA_LINEUP.length;
   swapStradaCar(activeCarIdx);
 };
+// Explicit Full / Lite quality toggle button in toolbar
+const qBtn = document.createElement('button');
+qBtn.textContent = 'HQ: Full';
+qBtn.title = 'Toggle full-resolution vs lite Strada car meshes';
+qBtn.onclick = () => {
+  carQuality = carQuality === 'full' ? 'lite' : 'full';
+  qBtn.textContent = carQuality === 'full' ? 'HQ: Full' : 'HQ: Lite';
+  swapStradaCar(activeCarIdx);
+};
+document.getElementById('tpBar').appendChild(qBtn);
 
 // AI Moving & Parked Blue/Red E-Rickshaws
 const aiVehicles = [];
@@ -832,7 +958,8 @@ function resetMotion(){
  gearbox.textContent="Auto";sim=chassis(activeCarIdx);acc=0;carBodyPivot.scale.set(1,1,1)}
 // Controls
 const keys = {};
-const view=views(canvas,tpBar,camera,carGroup,keys,()=>editor.isActive())
+const view=views(canvas,tpBar,camera,carGroup,keys,()=>editor.isActive(),()=>[boxColliders,market.solid])
+window.__k10View=view
 const gearbox=document.createElement('button');gearbox.textContent='Auto'
 gearbox.onclick=()=>{sim.manual=!sim.manual;gearbox.textContent=sim.manual?'Manual':'Auto'}
 tpBar.append(gearbox)
@@ -949,21 +1076,34 @@ function animate(now) {
   const hand = keys['Space']||touch.h ? 1 : 0;
 
   if(sim.carId!==activeCarIdx) resetMotion()
+  // A2: Per-wheel 4-corner road contact sampling (FL, FR, RL, RR) using rendered road segments
+  const snW=Math.sin(carYaw),csW=Math.cos(carYaw)
+  const wOffsets=[[-0.84,-1.22],[0.84,-1.22],[-0.84,1.32],[0.84,1.32]]
+  let gripSum=0,resSum=0,ySum=0,offCount=0
+  for(let wi=0;wi<4;wi++){
+    const wx=carGroup.position.x+csW*wOffsets[wi][0]+snW*wOffsets[wi][1]
+    const wz=carGroup.position.z-snW*wOffsets[wi][0]+csW*wOffsets[wi][1]
+    const hit=nearestRoad(wx,wz),sW=hit.seg,isOff=hit.dist>sW.halfW+.35
+    if(isOff)offCount++
+    gripSum+=isOff?.53:({brick_paver:.93,gravel:.64,mud:.47,dusty_asphalt:.84,concrete:.97}[sW.surf]??1)
+    resSum+=isOff?.105:(sW.surf==='brick_paver'?.011:.004)
+    ySum+=isOff?.08:sW.yOff
+  }
   const contact=nearestRoad(carGroup.position.x,carGroup.position.z)
-  const seg=contact.seg,off=contact.dist>seg.halfW+.35
-  const grip=off?.53:({brick_paver:.93,gravel:.64,mud:.47,dusty_asphalt:.84,concrete:.97}[seg.surf]??1)
+  const seg=contact.seg,off=offCount>=3
+  const grip=gripSum*0.25
+  const resistanceAvg=resSum*0.25
   sim.roadGrip=grip
-  const groundY=off?.08:seg.yOff
+  const groundY=ySum*0.25
   carGroup.position.y+=(groundY-carGroup.position.y)*Math.min(1,18*dt)
   const shake=effects.update(now*.001,dt,sim)
   const boxes=[boxColliders,market.solid]
   const step=1/120
-  acc+=dt
+  acc+=Math.min(dt,0.05)
   while(acc>=step){
     acc-=step
     carYaw-=advance(sim,{turn:rgt-lft,hand,throttle:thr,brake:brk},step)
-    const resistance=off?.105:seg.surf==='brick_paver'?.011:.004
-    sim.vel*=Math.exp(-resistance*step)
+    sim.vel*=Math.exp(-resistanceAvg*step)
     const sn=Math.sin(carYaw),cs=Math.cos(carYaw),pos=carGroup.position
     pos.x+=(-sn*sim.vel+cs*sim.sideVel)*step
     pos.z+=(-cs*sim.vel-sn*sim.sideVel)*step
@@ -979,13 +1119,15 @@ function animate(now) {
   carBodyPivot.scale.z=1-.018*sim.damage
   document.getElementById('wear').textContent=sim.damage>.005?'Damage '+Math.round(100*sim.damage)+'%':''
   send(sim)
-  // Dynamic glowing brake lights + spin real Strada wheels!
-  brakeMat.color.setHex(brk || hand ? 0xff2222 : 0x6b1414);
+  // Actual emissive brake / head / reverse lamp modulation on the Strada vehicle materials!
+  if (activeCarRes?.brakeMat) activeCarRes.brakeMat.emissiveIntensity = (brk || hand) ? 3.2 : 0.45;
+  if (activeCarRes?.amberMat) activeCarRes.amberMat.emissiveIntensity = sim.gear < 0 ? 1.8 : 0.12;
+  // Spin & steer wheels using the exact outward scale=(s, scR, s*scR) convention (no double-flip!)
   for (let i = 0; i < stradaWheels.length; i++) {
-    const w=stradaWheels[i],flip=i%2===1,m=w.userData.mount
-    w.position.copy(m);w.position.y+=sim.pitch*m.z-sim.roll*m.x-carBodyPivot.position.y
-    w.rotation.y=(flip?Math.PI:0)-(i<2?sim.steer:0)
-    w.rotation.x=(flip?1:-1)*(i<2?sim.frontWheel:sim.rearWheel)
+    const w = stradaWheels[i], s = w.userData.side, m = w.userData.mount
+    w.position.copy(m); w.position.y += sim.pitch * m.z - sim.roll * m.x - carBodyPivot.position.y
+    w.rotation.y = w.userData.axle === 'front' ? -sim.steer : 0
+    w.rotation.x = s * (w.userData.axle === 'front' ? sim.frontWheel : sim.rearWheel)
   }
 
   // Keep skyDome & sun shadow frustum centered on player car
