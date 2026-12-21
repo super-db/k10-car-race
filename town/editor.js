@@ -282,6 +282,7 @@ export function createMapEditor(ctx) {
       <button class="edBtn" id="edCamBtn">View: Ortho 2D</button>
       <button class="edBtn" id="edGridBtn">Grid: 10m</button>
       <button class="edBtn act" id="edAuditBtn">Audit: ON</button>
+      <button class="edBtn act" id="edMarketBtn">Market: ON</button>
       <button class="edBtn" id="edUndoBtn">Undo</button>
       <button class="edBtn" id="edRedoBtn">Redo</button>
       <button class="edBtn" id="edExportBtn">Export All Corrections</button>
@@ -348,6 +349,13 @@ export function createMapEditor(ctx) {
     e.target.textContent = `Audit: ${showAudit ? 'ON' : 'OFF'}`;
     e.target.classList.toggle('act', showAudit);
     rebuildAuditOverlays();
+  };
+  document.getElementById('edMarketBtn').onclick = e => {
+    const mg = scene.getObjectByName('Bihpuria Street Market');
+    if (!mg) return;
+    mg.visible = !mg.visible;
+    e.target.textContent = `Market: ${mg.visible ? 'ON' : 'OFF'}`;
+    e.target.classList.toggle('act', mg.visible);
   };
   document.getElementById('edUndoBtn').onclick = () => { if (histIdx > 0) { histIdx--; applySnapshot(history[histIdx]); setStatus(`Undo (${histIdx+1}/${history.length})`); } };
   document.getElementById('edRedoBtn').onclick = () => { if (histIdx < history.length - 1) { histIdx++; applySnapshot(history[histIdx]); setStatus(`Redo (${histIdx+1}/${history.length})`); } };

@@ -7,7 +7,7 @@
     {
       "name": "Narayanpur-Bihpuria-Laluk Road",
       "hw": "primary",
-      "w": 7.0,
+      "w": 7.4,
       "pts": [
         [
           -1467.6,
@@ -134,16 +134,24 @@
           61
         ],
         [
-          -2.1,
+          -2,
+          32
+        ],
+        [
+          -2,
           20.6
         ],
         [
-          -1.9,
-          -1.2
+          -2,
+          0
         ],
         [
-          -1.3,
-          -75.6
+          -1.9,
+          -10
+        ],
+        [
+          0,
+          -22
         ],
         [
           -0.3,
@@ -905,13 +913,33 @@
       "verified_width": false
     },
     {
-      "name": "",
+      "name": "Badati Ghat Road",
       "hw": "tertiary",
       "w": 5.5,
       "pts": [
         [
-          -2.1,
-          20.6
+          0,
+          -22
+        ],
+        [
+          4,
+          -15
+        ],
+        [
+          8,
+          -10
+        ],
+        [
+          11,
+          0
+        ],
+        [
+          12,
+          15
+        ],
+        [
+          13,
+          38
         ],
         [
           17.4,
@@ -5541,7 +5569,7 @@
       "verified_width": false
     },
     {
-      "name": "",
+      "name": "Daily Market Road",
       "hw": "residential",
       "w": 3.6,
       "pts": [
@@ -5551,17 +5579,17 @@
         ],
         [
           -31.9,
-          -1
+          20.6
         ],
         [
-          -1.9,
-          -1.2
+          -2,
+          20.6
         ]
       ],
       "id": "road_68_residential",
       "surface": "concrete",
       "lanes": 1,
-      "shoulder": 0.0,
+      "shoulder": 0,
       "verified_width": false
     },
     {
@@ -12645,7 +12673,7 @@
     {
       "id": "clock_tower",
       "glb": "clock_tower.glb",
-      "x": 6,
+      "x": 4.5,
       "z": 0,
       "rot": 0,
       "label": "Clock Tower Chowk"
