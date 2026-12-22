@@ -821,16 +821,17 @@ async function loadStradaCar(idx, quality = 'full') {
   };
 }
 
-let activeCarIdx = 0, stradaWheels = [], stradaMesh = null, activeCarRes = null;
+let activeCarIdx = 0, stradaWheels = [], stradaMesh = null, activeCarRes = null, swapSeq = 0;
 function disposeCar(res) {
   if (!res) return;
   res.geos?.forEach(g => g.dispose());
   res.mats?.forEach(m => m.dispose());
 }
 async function swapStradaCar(idx) {
+  const seq = ++swapSeq;
   try {
     const loaded = await loadStradaCar(idx, carQuality);
-    if (idx !== activeCarIdx) { disposeCar(loaded); return; }
+    if (seq !== swapSeq || idx !== activeCarIdx) { disposeCar(loaded); return; }
     if (stradaMesh) carBodyPivot.remove(stradaMesh);
     disposeCar(activeCarRes);
     activeCarRes = loaded;
@@ -1076,16 +1077,19 @@ function animate(now) {
   const hand = keys['Space']||touch.h ? 1 : 0;
 
   if(sim.carId!==activeCarIdx) resetMotion()
-  // A2: Per-wheel 4-corner road contact sampling (FL, FR, RL, RR) using rendered road segments
+  // A2: Per-wheel 4-corner road contact sampling (FL, FR, RL, RR) feeding split-surface grip straight to Strada!
   const snW=Math.sin(carYaw),csW=Math.cos(carYaw)
   const wOffsets=[[-0.84,-1.22],[0.84,-1.22],[-0.84,1.32],[0.84,1.32]]
+  const wheelGrips=[1,1,1,1]
   let gripSum=0,resSum=0,ySum=0,offCount=0
   for(let wi=0;wi<4;wi++){
     const wx=carGroup.position.x+csW*wOffsets[wi][0]+snW*wOffsets[wi][1]
     const wz=carGroup.position.z-snW*wOffsets[wi][0]+csW*wOffsets[wi][1]
     const hit=nearestRoad(wx,wz),sW=hit.seg,isOff=hit.dist>sW.halfW+.35
     if(isOff)offCount++
-    gripSum+=isOff?.53:({brick_paver:.93,gravel:.64,mud:.47,dusty_asphalt:.84,concrete:.97}[sW.surf]??1)
+    const wg=isOff?.53:({brick_paver:.93,gravel:.64,mud:.47,dusty_asphalt:.84,concrete:.97}[sW.surf]??1)
+    wheelGrips[wi]=wg
+    gripSum+=wg
     resSum+=isOff?.105:(sW.surf==='brick_paver'?.011:.004)
     ySum+=isOff?.08:sW.yOff
   }
@@ -1094,6 +1098,10 @@ function animate(now) {
   const grip=gripSum*0.25
   const resistanceAvg=resSum*0.25
   sim.roadGrip=grip
+  sim.wheelGrips=wheelGrips
+  // Left-vs-right split surface torque pull (e.g. left tyres on pavers, right tyres on dusty shoulder!)
+  const splitPull=((wheelGrips[0]+wheelGrips[2])-(wheelGrips[1]+wheelGrips[3]))*0.5
+  sim.curb=Math.abs(splitPull)>0.15?Math.min(1,Math.abs(splitPull)*1.6):0
   const groundY=ySum*0.25
   carGroup.position.y+=(groundY-carGroup.position.y)*Math.min(1,18*dt)
   const shake=effects.update(now*.001,dt,sim)

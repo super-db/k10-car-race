@@ -11,9 +11,10 @@ export function wall(pos,r,b){
  else{dz=Math.sign(v)||1;len=Math.abs(v)-h}
  return {x:c*dx+s*dz,z:c*dz-s*dx,depth:r-len}
 }
+// Four hull stations prevent thin railings/poles from slipping between bumper discs.
 export function solve(s,pos,yaw,boxes,vehicles,hit){
  const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=-fz,rz=fx
- for(const arm of [1.14,-1.14,0]){
+ for(const arm of [1.55,0.55,-0.55,-1.55]){
   const p={x:pos.x+arm*fx,z:pos.z+arm*fz}
   function impulse(n,v){
    if(!n)return
@@ -36,8 +37,13 @@ export function solve(s,pos,yaw,boxes,vehicles,hit){
     v.dent=Math.min(.45,(v.dent||0)+Math.max(0,closing-2)*.016)
    }
    if(closing>1.9){
-    s.damage=Math.min(1,s.damage+Math.min(v?.04:.38,Math.max(0,j-1)*.014))
-    s.engineDamage=s.damage*.45;s.bodyWear=s.damage;s.pitchRate+=Math.min(.8,j*.045)
+    // Keep tyres undamaged (zero flat tyres on impact); soften minor scrape damage
+    if(s.tyreDamage)for(let k=0;k<4;k++)s.tyreDamage[k]=0
+    if(closing>4.5){
+     s.damage=Math.min(1,s.damage+Math.min(v?.03:.22,Math.max(0,j-1.5)*.010))
+     s.engineDamage=0;s.bodyWear=s.damage
+    }
+    s.pitchRate+=Math.min(.8,j*.045)
     hit(p,n,closing,!!v)
    }
   }
