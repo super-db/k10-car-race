@@ -20,21 +20,24 @@ export function solve(s,pos,yaw,boxes,vehicles,hit){
    if(!n)return
    const tangent=n.x*rx+n.z*rz,forward=n.x*fx+n.z*fz
    const closing=-(s.vel*forward+(s.sideVel+arm*s.rot)*tangent-(v?(v.vx||0)*n.x+(v.vz||0)*n.z:0))
-   const share=v?.25:1
+   // Realistic mass-ratio separation (Verona ~1430 kg vs Indian E-Rickshaw ~420 kg)
+   const share=v?0.28:1
    pos.x+=n.x*n.depth*share;pos.z+=n.z*n.depth*share
    p.x+=n.x*n.depth*share;p.z+=n.z*n.depth*share
    if(v){
-    v.mesh.position.x-=n.x*n.depth*.75;v.mesh.position.z-=n.z*n.depth*.75
+    v.mesh.position.x-=n.x*n.depth*0.72;v.mesh.position.z-=n.z*n.depth*0.72
     v.free=true
    }
    if(closing<=0)return
-   const j=1.15*closing/(1+(arm*tangent)**2/1.65+(v?s.car.weight/470:0))
-   s.vel+=j*forward;s.sideVel+=j*tangent;s.rot=Math.max(-3,Math.min(3,s.rot+arm*tangent*j/1.65))
+   const rickMass=420
+   const restitution=v?1.28:1.12
+   const j=restitution*closing/(1+(arm*tangent)**2/1.95+(v?s.car.weight/rickMass:0))
+   s.vel+=j*forward;s.sideVel+=j*tangent;s.rot=Math.max(-2.2,Math.min(2.2,s.rot+arm*tangent*j/2.1))
    if(v){
-    const kick=Math.min(17,j*s.car.weight/470)
+    const kick=Math.min(12.5,j*(s.car.weight/rickMass))
     v.vx=(v.vx||0)-n.x*kick;v.vz=(v.vz||0)-n.z*kick
-    v.spin=Math.min(2.6,kick*.19)*(tangent<0?-1:1)
-    v.dent=Math.min(.45,(v.dent||0)+Math.max(0,closing-2)*.016)
+    v.spin=Math.max(-1.8,Math.min(1.8,kick*0.14*(tangent<0?-1:1)))
+    v.dent=Math.min(.28,(v.dent||0)+Math.max(0,closing-2.5)*.012)
    }
    if(closing>1.9){
     // Keep tyres undamaged (zero flat tyres on impact); soften minor scrape damage

@@ -554,7 +554,8 @@ for (const lm of mapData.landmarks) {
   scene.add(grp);
   landmarkGroups.set(lm.id, grp);
 
-  if(lm.id==='k10_classes'){school(grp);continue}
+  // Use the clean sculpted 3D k10_classes.glb (no overlapping flat saikia.webp photo panels!)
+  // if(lm.id==='k10_classes'){school(grp);continue}
   loader.load(`./models/${lm.glb}`, gltf => {
     const m = gltf.scene;
     m.traverse(o => {
@@ -865,28 +866,40 @@ qBtn.onclick = () => {
 };
 document.getElementById('tpBar').appendChild(qBtn);
 
-// AI Moving & Parked Blue/Red E-Rickshaws
+// AI Moving & Parked High-Detail E-Rickshaws (alternating Blue/White Mahindra Treo + Red/Yellow Electric Toto!)
 const aiVehicles = [];
-loader.load('./models/town-rickshaw.glb', gltf => {
-  gltf.scene.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});
-  const erBase = gltf.scene;
+Promise.all([
+  loader.loadAsync('./models/mahindra_treo.glb').then(g => g.scene).catch(() => null),
+  loader.loadAsync('./models/toto_rickshaw.glb').then(g => g.scene).catch(() => null),
+]).then(async ([treoBase, totoBase]) => {
+  const variants = [treoBase, totoBase].filter(Boolean);
+  if (!variants.length) {
+    const fb = await loader.loadAsync('./models/town-rickshaw.glb');
+    variants.push(fb.scene);
+  }
+  for (const vb of variants) {
+    vb.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    // Front faces -Y in Blender -> +Z in glTF, matching Math.atan2(dx, dz) travel direction
+    const box = new THREE.Box3().setFromObject(vb);
+    if (isFinite(box.min.y)) vb.position.y -= box.min.y;
+  }
   for (let i = 0; i < Math.min(20, trafficPaths.length * 4); i++) {
     const path = trafficPaths[i % trafficPaths.length];
-    const m = erBase.clone();
+    const m = variants[i % variants.length].clone();
     scene.add(m);
-    // Realistic e-rickshaw cruise speed: 18..30 km/h (5.0..8.33 m/s cap!)
-    aiVehicles.push({ mesh: m, path, seg: i % (path.length - 1), t: Math.random(), mps: 5.0 + Math.random() * 3.33 });
+    aiVehicles.push({ mesh: m, path, seg: i % (path.length - 1), t: Math.random(), mps: 5.0 + Math.random() * 3.33, ready: true });
   }
   // Southbound traffic follows the opposite carriageway. Keep clear of the divider.
-  const south=[[-6,-300],[-2.9,-116.6],[-1.7,-101.1],[-.3,-84.5],[0,-22],[-1.9,-10],[-2,0],[-2,61],[-1.1,124.1],[.6,148.8],[4.4,204.5],[5.6,273.9],...mapData.roads[0].pts.filter(([x,z])=>z>274&&z<630&&x<10).reverse()];
-  const m=erBase.clone(); scene.add(m);
-  aiVehicles.push({mesh:m,path:south,seg:1,t:0,mps:5.8,south:true});
-  // Parked iconic blue e-rickshaws near Clock Tower & Badati Rd (solid obstacles!)
-  for (const [px, pz, py] of [[7.3,12,-0.12],[-7.4,7,0.1]]) {
-    const pk = erBase.clone();
+  const south = [[-6,-300],[-2.9,-116.6],[-1.7,-101.1],[-.3,-84.5],[0,-22],[-1.9,-10],[-2,0],[-2,61],[-1.1,124.1],[.6,148.8],[4.4,204.5],[5.6,273.9],...mapData.roads[0].pts.filter(([x,z])=>z>274&&z<630&&x<10).reverse()];
+  const mS = variants[0].clone(); scene.add(mS);
+  aiVehicles.push({ mesh: mS, path: south, seg: 1, t: 0, mps: 5.8, south: true, ready: true });
+  // Parked iconic Mahindra Treo & Toto e-rickshaws near Clock Tower & Badati Rd (solid obstacles!)
+  const parked = [[7.3, 12, -0.12, 0], [-7.4, 7, 0.1, 1], [11.5, -18, 0.25, 0], [-11.5, -36, -0.2, 1]];
+  for (const [px, pz, py, vi] of parked) {
+    const pk = variants[vi % variants.length].clone();
     pk.position.set(px, 0.14, pz); pk.rotation.y = py;
     scene.add(pk);
-    aiVehicles.push({mesh:pk,ready:true,free:true,vx:0,vz:0});
+    aiVehicles.push({ mesh: pk, ready: true, free: true, vx: 0, vz: 0 });
   }
 });
 
