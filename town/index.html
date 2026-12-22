@@ -893,8 +893,13 @@ Promise.all([
   const south = [[-6,-300],[-2.9,-116.6],[-1.7,-101.1],[-.3,-84.5],[0,-22],[-1.9,-10],[-2,0],[-2,61],[-1.1,124.1],[.6,148.8],[4.4,204.5],[5.6,273.9],...mapData.roads[0].pts.filter(([x,z])=>z>274&&z<630&&x<10).reverse()];
   const mS = variants[0].clone(); scene.add(mS);
   aiVehicles.push({ mesh: mS, path: south, seg: 1, t: 0, mps: 5.8, south: true, ready: true });
-  // Parked iconic Mahindra Treo & Toto e-rickshaws near Clock Tower & Badati Rd (solid obstacles!)
-  const parked = [[7.3, 12, -0.12, 0], [-7.4, 7, 0.1, 1], [11.5, -18, 0.25, 0], [-11.5, -36, -0.2, 1]];
+  // Parked iconic Mahindra Treo (blue/white) & Electric Toto (red/yellow) clearly visible right ahead of spawn & Clock Tower!
+  const parked = [
+    [-2.4, -30, 0.08, 0],   // Mahindra Treo on SH 43 ahead-left of spawn (instant visual + collision test!)
+    [ 2.9, -24, -0.06, 1],  // Red/Yellow Toto on SH 43 ahead-right of spawn (instant visual + collision test!)
+    [ 7.3,  12, -0.12, 0],  // Near Clock Tower east
+    [-7.4,   7,  0.10, 1],  // Near Clock Tower west
+  ];
   for (const [px, pz, py, vi] of parked) {
     const pk = variants[vi % variants.length].clone();
     pk.position.set(px, 0.14, pz); pk.rotation.y = py;
