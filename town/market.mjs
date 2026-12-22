@@ -1,5 +1,6 @@
+import {bays} from './bays.mjs';
 // Local coordinates, metres. +Z south, +X east. Provisional set dressing.
-export const inMarket=(x,z)=>z>-145&&z<132&&x>-30&&x<40;
+export const inMarket=(x,z)=>(z>-145&&z<132&&x>-30&&x<40)||(z>=120&&z<615&&bays.some(([X,Z])=>Math.abs(z-Z)<21&&Math.abs(x-X)<24));
 export function layout(){
  const parts=[],solid=[],signs=[],lights=[];
  const box=(x,y,z,w,h,d,c,block=false,shape='box')=>{
@@ -60,13 +61,33 @@ export function layout(){
  // Keep side streets and the police entrance open.
  row(-11,1,-139,8);row(9,-1,-139,5);
  row(-10,1,-76,11);row(10,-1,-76,11);
- row(-11,1,-18,6);row(21,-1,3,9,5.2,.12);
+ row(-11,1,-18,2);row(21,-1,3,9,5.2,.12);
  row(23,-1,50,13,5.2,.43);
  row(7.6,-1,35,6,5,0);row(8.5,-1,65,11,5,.26);
  row(-11,1,79,9,5.1,.06);
- // Continuous hardstanding under stalls and parking, below all road surfaces.
- for(let [x,z,w,d] of [[-1,-93,24,101],[0,-22,24,43],[4,21,36,43],[6,84,41,83],[25,91,11,76]])
-   box(x,.028,z,w,.052,d,0x9b9284);
+ // Limit paving to actual frontages and distinguish parking from road.
+ for(const [x,z,w,d] of [[-7,-91,6,105],[7,-92,5,104],[-7.4,-20,6,38],[7,-27,5,14],[-8,12,5,38],[17.9,23,5,42],[4,51,5,31],[-8,95,5,53],[5,94,5,56],[21,78,5,62]])
+   box(x,.028,z,w,.052,d,0x998771)
+ for(let i=0;i<11;i++)box(-4+i*.75,.174,-81,.38,.014,2.5,0xded7c4)
+ // Daily Market corner, awning and boundary
+ box(-15,1,25,13,2,.22,0xb66583,true)
+ box(-15,3.7,13.5,11,7,7,0xe7bc65,true)
+ box(-15,7.25,13.5,12,.2,8,cream)
+ for(let i=0;i<4;i++){
+   box(-19+i*2.6,5.4,17.06,1.3,1.6,.14,0x38444b)
+   box(-19+i*2.6,1.6,17.06,2.2,2.95,.15,0x534446)
+   box(-19+i*2.6,3.25,17.65,2.55,.22,1.55,0x73567d)
+ }
+ // Fenced planted tip of clock island
+ for(let i=0;i<9;i++){
+   const z=-2-i*.79,w=1.45-i*.14
+   box(4.5,.31,z,w*2,.36,.81,i%2?0xa23831:cream)
+   box(4.5,.55,z,w*1.8,.26,.75,0x566c39)
+   for(const side of [-1,1]){
+     box(4.5+side*w,.91,z,.055,1,.055,steel)
+     box(4.5+side*w,1.38,z,.08,.08,.84,steel)
+   }
+ }
  // Railings stop before the tower. Road direction south on east side.
  for(let i=0;i<22;i++){
    let z=-77+i*2.4,x=(z+22)*.0048;
@@ -100,6 +121,15 @@ export function layout(){
    box(-8.1,3.75,z,.19,7.5,.19,steel);
    box(-8.1,7,z,2,.1,.11,steel);
  }
+ for(const [X,Z,angle,side] of bays){
+   const ids=[parts.length,solid.length,signs.length],C=Math.cos(angle),S=Math.sin(angle);
+   row(side*8.2,-side,-3.125,1,6.25);
+   box(side*6,.04,0,5.8,.08,6.55,0xaba091);
+   box(side*5.5,.09,0,.32,.04,6.25,0x635f56);
+   for(const [j,arr] of [parts,solid,signs].entries())for(let i=ids[j];i<arr.length;i++){
+      const q=arr[i],x=q.x,z=q.z;q.x=X+C*x+S*z;q.z=Z-S*x+C*z;q.angle=angle;
+   }
+ }
  return {parts,solid,signs,lights};
 }
 export function installMarket(T,scene){
@@ -121,11 +151,11 @@ export function installMarket(T,scene){
      ? new T.MeshStandardMaterial({map:plasterTex,bumpMap:plasterTex,bumpScale:0.06,roughness:.86})
      : new T.MeshStandardMaterial({roughness:.62,metalness:.25});
    const mesh=new T.InstancedMesh(geo,mat,items.length);
-   items.forEach(({x,y,z,w,h,d,c},i)=>{mesh.setMatrixAt(i,m.makeScale(w,h,d).setPosition(x,y,z));mesh.setColorAt(i,new T.Color(c));});
+   items.forEach(({x,y,z,w,h,d,c,angle=0},i)=>{mesh.setMatrixAt(i,m.makeRotationY(angle).scale(new T.Vector3(w,h,d)).setPosition(x,y,z));mesh.setColorAt(i,new T.Color(c));});
    mesh.receiveShadow=true;mesh.castShadow=shape==='box';group.add(mesh);
  }
  const boards=new Map();
- for(const {x,y,z,dir,text,sub,width,c} of signs){
+ for(const {x,y,z,dir,text,sub,width,c,angle=0} of signs){
    const key=text+(sub||'')+c;
    if(!boards.has(key)){
     const a=document.createElement('canvas');a.width=512;a.height=112;
@@ -141,7 +171,7 @@ export function installMarket(T,scene){
     const t=new T.CanvasTexture(a);t.colorSpace=T.SRGBColorSpace;
     boards.set(key,new T.MeshBasicMaterial({map:t}));
    }
-   const b=new T.Mesh(new T.PlaneGeometry(width,.82),boards.get(key));b.position.set(x,y,z);b.rotation.y=dir*Math.PI/2;group.add(b);
+   const b=new T.Mesh(new T.PlaneGeometry(width,.82),boards.get(key));b.position.set(x,y,z);b.rotation.y=dir*Math.PI/2+angle;group.add(b);
  }
  const lampsA=[0xff3320,0xffbc13,0x25ff93].map(()=>new T.MeshBasicMaterial());
  const lampsB=[0xff3320,0xffbc13,0x25ff93].map(()=>new T.MeshBasicMaterial());
@@ -159,8 +189,5 @@ export function installMarket(T,scene){
    lampsA.forEach((l,i)=>l.color.setHex(i===aIdx?[0xff3320,0xffbc13,0x25ff93][i]:0x242422));
    lampsB.forEach((l,i)=>l.color.setHex(i===bIdx?[0xff3320,0xffbc13,0x25ff93][i]:0x242422));
  },
- resolve(p,r){let bump=false;for(const {x,z,a,b} of solid){
-   const dx=p.x-x,dz=p.z-z,u=a+r-Math.abs(dx),v=b+r-Math.abs(dz);
-   if(u>0&&v>0){if(u<v)p.x+=Math.sign(dx||1)*u;else p.z+=Math.sign(dz||1)*v;bump=true;}
- }return bump;}};
+ solid};
 }
