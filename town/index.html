@@ -868,20 +868,45 @@ document.getElementById('tpBar').appendChild(qBtn);
 
 // AI Moving & Parked High-Detail E-Rickshaws (alternating Blue/White Mahindra Treo + Red/Yellow Electric Toto!)
 const aiVehicles = [];
+  const loadNorm = (url, label, targetH = 1.82, rotY = 0) =>
+    loader.loadAsync(url).then(g => {
+      const inner = g.scene;
+      inner.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      if (rotY) inner.rotation.y = rotY;
+      inner.updateMatrixWorld(true);
+      const rawBox = new THREE.Box3().setFromObject(inner);
+      const rawSize = new THREE.Vector3();
+      rawBox.getSize(rawSize);
+      const sc = targetH / Math.max(0.01, rawSize.y);
+      if (label === 'toto' || Math.abs(rawSize.y - targetH) > 0.35) {
+        inner.scale.multiplyScalar(sc);
+      }
+      inner.updateMatrixWorld(true);
+      const b2 = new THREE.Box3().setFromObject(inner);
+      const c2 = new THREE.Vector3();
+      b2.getCenter(c2);
+      inner.position.x -= c2.x;
+      inner.position.z -= c2.z;
+      if (isFinite(b2.min.y)) inner.position.y -= b2.min.y;
+      const wrap = new THREE.Group();
+      wrap.name = `rickshaw_${label}`;
+      wrap.add(inner);
+      const finalSize = new THREE.Vector3();
+      new THREE.Box3().setFromObject(wrap).getSize(finalSize);
+      console.info(`[Rickshaw] ${label} raw=(${rawSize.x.toFixed(2)},${rawSize.y.toFixed(2)},${rawSize.z.toFixed(2)}) sc=${inner.scale.y.toFixed(3)} final=(${finalSize.x.toFixed(2)},${finalSize.y.toFixed(2)},${finalSize.z.toFixed(2)})`);
+      return wrap;
+    }).catch(err => {
+      console.warn(`[Rickshaw] failed to load ${label}:`, err);
+      return null;
+    });
 Promise.all([
-  loader.loadAsync('./models/mahindra_treo.glb').then(g => g.scene).catch(() => null),
-  loader.loadAsync('./models/toto_rickshaw.glb').then(g => g.scene).catch(() => null),
+  loadNorm('./models/mahindra_treo.glb', 'treo', 1.80, 0),
+  loadNorm('./models/toto_rickshaw.glb', 'toto', 1.82, 0),
 ]).then(async ([treoBase, totoBase]) => {
   const variants = [treoBase, totoBase].filter(Boolean);
   if (!variants.length) {
-    const fb = await loader.loadAsync('./models/town-rickshaw.glb');
-    variants.push(fb.scene);
-  }
-  for (const vb of variants) {
-    vb.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-    // Front faces -Y in Blender -> +Z in glTF, matching Math.atan2(dx, dz) travel direction
-    const box = new THREE.Box3().setFromObject(vb);
-    if (isFinite(box.min.y)) vb.position.y -= box.min.y;
+    const fb = await loadNorm('./models/town-rickshaw.glb', 'fallback', 1.80, 0);
+    if (fb) variants.push(fb);
   }
   for (let i = 0; i < Math.min(20, trafficPaths.length * 4); i++) {
     const path = trafficPaths[i % trafficPaths.length];
